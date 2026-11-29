@@ -96,6 +96,7 @@ end
 # Stochastic kernel-resampled
 function _solve(::AbstractIPMStructure, ::Any, ::StochasticKernelResampled,
         prob::IPMProblem, ::DirectIteration;
+        rng::AbstractRNG = Random.default_rng(),
         kernel_seq = nothing, kwargs...)
     t0, tf = prob.tspan
     n_steps = tf - t0
@@ -106,7 +107,7 @@ function _solve(::AbstractIPMStructure, ::Any, ::StochasticKernelResampled,
     n_kernels = length(kernel_set === nothing ? prob.kernel : kernel_set)
 
     if kernel_seq === nothing
-        kernel_seq = rand(1:n_kernels, n_steps)
+        kernel_seq = rand(rng, 1:n_kernels, n_steps)
     end
 
     u = Vector{typeof(prob.n0)}(undef, n_steps + 1)
@@ -135,7 +136,8 @@ end
 
 # Stochastic parameter-resampled
 function _solve(::AbstractIPMStructure, ::Any, ::StochasticParameterResampled,
-        prob::IPMProblem, ::DirectIteration; kwargs...)
+        prob::IPMProblem, ::DirectIteration;
+        rng::AbstractRNG = Random.default_rng(), kwargs...)
     t0, tf = prob.tspan
     n_steps = tf - t0
 
@@ -146,7 +148,7 @@ function _solve(::AbstractIPMStructure, ::Any, ::StochasticParameterResampled,
 
     for t in 1:n_steps
         # env_state is a function that returns sampled parameters
-        params = _sample_env_state(prob, u[t], t + t0 - 1)
+        params = _sample_env_state(prob, u[t], t + t0 - 1, rng)
         K = _build_param_kernel(prob, u[t], t + t0 - 1, params)
         kernel_matrices[t] = K
         n_new = K * u[t]
@@ -289,7 +291,8 @@ function _materialize_kernel_entry(prob::IPMProblem, kernel, n_t, t)
     return materialize(kernel)
 end
 
-function _sample_env_state(prob::IPMProblem, n_t, t)
+function _sample_env_state(prob::IPMProblem, n_t, t, rng::AbstractRNG = Random.default_rng())
+    applicable(prob.env_state, rng, n_t, t) && return prob.env_state(rng, n_t, t)
     applicable(prob.env_state, n_t, t) && return prob.env_state(n_t, t)
     return prob.env_state(t)
 end

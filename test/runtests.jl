@@ -25,6 +25,10 @@ using Statistics
     include("test_shared_functions.jl")
     include("test_coupled.jl")
     include("test_resilience.jl")
+    include("test_ecological_interfaces.jl")
+    if Base.find_package("Turing") !== nothing
+        include("test_turing_ext.jl")
+    end
     if Base.find_package("Catlab") !== nothing
         include("test_catlab_ext.jl")
     end

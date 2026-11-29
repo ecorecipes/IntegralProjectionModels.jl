@@ -14,6 +14,9 @@ using StatsFuns: logistic
 import ResilienceCore
 using ResilienceCore: linearise
 
+# EcologicalInterfaces adapter verbs: extended in ecological_interfaces.jl.
+import EcologicalInterfaces
+
 # Functions shared across the stack are extended here rather than redefined, so that their
 # names stay usable when several packages are loaded together. The categorical operations
 # and two verbs belong to StructuredPopulationCore, `remake` to SciMLBase.
@@ -63,7 +66,7 @@ export AbstractIPMKernel, AbstractSubKernel, KernelFamily, CC, CD, DC, DD
 
 include("kernels/eviction.jl")
 export EvictionCorrection, NoCorrection, TruncatedDistributions, DiscreteExtrema
-export truncated_growth, apply_discrete_extrema!
+export truncated_growth, truncated_recruit, apply_discrete_extrema!
 
 include("kernels/subkernels.jl")
 export PKernel, FKernel, CustomKernel, MatrixKernel
@@ -141,6 +144,9 @@ export to_discrete_problem
 include("resilience.jl")
 export linearise
 
+# EcologicalInterfaces adapter
+include("ecological_interfaces.jl")
+
 # Plotting
 include("plotting.jl")
 
@@ -148,6 +154,19 @@ include("plotting.jl")
 include("utils.jl")
 export rate_to_proportion, proportion_to_rate
 export uniform_population, point_population, normal_population
+
+# Turing extension stub
+"""
+    ipm_from_posterior(chain, domain::ContinuousDomain;
+                       samples=nothing, recruit_mean=0.0, recruit_sd=1.0,
+                       establishment_prob=1.0, n0=nothing, tspan=(0, 100),
+                       rng=Random.default_rng()) -> Vector{IPMProblem}
+
+Construct a vector of [`IPMProblem`](@ref) instances from posterior draws in
+`chain` (provided by `IntegralProjectionModelsTuringExt` when `Turing` is loaded).
+"""
+function ipm_from_posterior end
+export ipm_from_posterior
 
 # PADRINO database integration (stubs; full implementation via extension)
 include("padrino.jl")

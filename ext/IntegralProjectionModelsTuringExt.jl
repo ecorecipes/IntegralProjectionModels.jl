@@ -4,6 +4,9 @@ using IntegralProjectionModels
 using Turing
 using Distributions
 using LinearAlgebra
+using Random
+
+_logistic(x) = inv(one(x) + exp(-x))
 
 """
     ipm_vital_rates(surv_size, surv_status, growth_size_t, growth_size_t1,
@@ -37,7 +40,7 @@ Turing.@model function ipm_vital_rates(surv_size, surv_status,
 
     # Survival likelihood
     for i in eachindex(surv_size)
-        p = StatsFuns.logistic(s_int + s_slope * surv_size[i])
+        p = _logistic(s_int + s_slope * surv_size[i])
         surv_status[i] ~ Bernoulli(p)
     end
 
@@ -55,7 +58,7 @@ Turing.@model function ipm_vital_rates(surv_size, surv_status,
 end
 
 """
-    ipm_from_posterior(chain, domain; samples=nothing)
+    ipm_from_posterior(chain, domain; samples=nothing, rng=Random.default_rng(), ...)
 
 Build IPMProblems from posterior samples.
 
@@ -64,14 +67,15 @@ suitable for posterior predictive checks or stochastic parameter-resampled IPMs.
 """
 function IntegralProjectionModels.ipm_from_posterior(chain, domain::ContinuousDomain;
         samples = nothing, recruit_mean = 0.0, recruit_sd = 1.0,
-        establishment_prob = 1.0, n0 = nothing, tspan = (0, 100))
+        establishment_prob = 1.0, n0 = nothing, tspan = (0, 100),
+        rng::AbstractRNG = Random.default_rng())
     if n0 === nothing
         n0 = IntegralProjectionModels.uniform_population(domain)
     end
 
     n_samples = length(chain[:s_int])
     if samples !== nothing
-        indices = rand(1:n_samples, samples)
+        indices = rand(rng, 1:n_samples, samples)
     else
         indices = 1:n_samples
     end

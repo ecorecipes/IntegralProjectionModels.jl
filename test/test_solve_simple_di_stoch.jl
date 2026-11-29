@@ -20,6 +20,15 @@
         @test length(sol.u) == 51
         @test length(sol.lambdas) == 50
         @test all(sol.lambdas .> 0)
+
+        # CRN / reproducibility via rng kwarg
+        using Random
+        sol_r1 = solve(prob; rng = MersenneTwister(42))
+        sol_r2 = solve(prob; rng = MersenneTwister(42))
+        sol_r3 = solve(prob; rng = MersenneTwister(43))
+        @test sol_r1.u == sol_r2.u
+        @test sol_r1.lambdas == sol_r2.lambdas
+        @test sol_r1.u != sol_r3.u
     end
 
     @testset "Kernel-resampled stochasticity with raw matrices" begin

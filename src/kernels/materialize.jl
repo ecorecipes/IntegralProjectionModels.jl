@@ -11,8 +11,12 @@ For a kernel K(z', z) on domain [L, U] with n meshpoints:
 """
     materialize(k::PKernel) -> Matrix
 
-Discretize a survival-growth kernel using the midpoint rule.
-`M[i,j] = h * survival(z[j]) * growth(z[i], z[j])`
+Discretize a survival-growth kernel using the midpoint rule:
+`M[i,j] = h * survival(z[j]) * growth(z[i], z[j])`.
+
+Eviction corrections (`TruncatedDistributions`, `DiscreteExtrema`) are applied
+strictly to the **growth probability distribution** before multiplying by
+survival `s(z[j])`, so column sums equal `s(z[j])` and mortality is never erased.
 """
 function materialize(k::PKernel)
     z = meshpoints(k.domain)
@@ -29,6 +33,45 @@ function materialize(k::PKernel)
                 K[i, j] = s_j * g_ij * h
             end
         end
+    elseif k.eviction == DiscreteExtrema
+        # Build growth probability density matrix G FIRST, apply discrete extrema
+        # correction to G (NOT survival-weighted P), then scale each column by s(z[j]).
+        G = zeros(T, m, m)
+        for j in 1:m
+            for i in 1:m
+                G[i, j] = k.growth(z[i], z[j]) * h
+            end
+            tails = growth_tails(k.growth, z[j], k.domain)
+            if tails !== nothing
+                lower_tail, upper_tail = tails
+                G[1, j] += lower_tail
+                G[m, j] += upper_tail
+            end
+        end
+
+        if growth_tails(k.growth, z[1], k.domain) === nothing
+            # Fallback for custom growth rates without an analytical CDF:
+            # correct column deficits on the unit-sum growth matrix G before survival.
+            mid = m ÷ 2
+            for j in 1:m
+                col_sum = sum(view(G, :, j))
+                if col_sum > 0 && col_sum < one(col_sum)
+                    deficit = one(col_sum) - col_sum
+                    if j <= mid
+                        G[1, j] += deficit
+                    else
+                        G[m, j] += deficit
+                    end
+                end
+            end
+        end
+
+        for j in 1:m
+            s_j = k.survival(z[j])
+            for i in 1:m
+                K[i, j] = s_j * G[i, j]
+            end
+        end
     else
         for j in 1:m
             s_j = k.survival(z[j])
@@ -38,18 +81,38 @@ function materialize(k::PKernel)
         end
     end
 
-    if k.eviction == DiscreteExtrema
-        apply_discrete_extrema!(K)
-    end
-
     return K
 end
+
+# Helper to decompose structured fecundity vital rates into
+# (expected_offspring(z), recruit_mean, recruit_sd) for eviction correction.
+function _fecundity_components(f::FecundityRate, z)
+    expected = f.establishment_prob * exp(f.intercept + f.slope * z)
+    return (expected, f.recruit_mean, f.recruit_sd)
+end
+
+function _fecundity_components(f::LogisticFecundityRate, z)
+    expected = logistic(f.repr_int + f.repr_slope * z) * exp(f.seed_int + f.seed_slope * z)
+    return (expected, f.recruit_mean, f.recruit_sd)
+end
+
+function _fecundity_components(r::RecruitmentDistribution, z)
+    return (one(r.mean), r.mean, r.sd)
+end
+
+_fecundity_components(::Any, z) = nothing
 
 """
     materialize(k::FKernel) -> Matrix
 
-Discretize a fecundity kernel using the midpoint rule.
-`M[i,j] = h * fecundity(z[i], z[j])`
+Discretize a fecundity kernel using the midpoint rule:
+`M[i,j] = h * fecundity(z[i], z[j])`.
+
+For structured fecundity rates (`FecundityRate`, `LogisticFecundityRate`,
+`RecruitmentDistribution`), `TruncatedDistributions` normalizes the recruit size
+density via [`truncated_recruit`](@ref) and `DiscreteExtrema` assigns lower/upper
+recruit size tails to bins `1` and `m`, preserving total expected offspring per
+parent size. Unstructured custom fecundity rates are left unrenormalized.
 """
 function materialize(k::FKernel)
     z = meshpoints(k.domain)
@@ -58,9 +121,37 @@ function materialize(k::FKernel)
     T = typeof(h * k.fecundity(z[1], z[1]))
     K = zeros(T, m, m)
 
-    for j in 1:m
+    decomp_test = _fecundity_components(k.fecundity, z[1])
+
+    if k.eviction == TruncatedDistributions && decomp_test !== nothing
+        for j in 1:m
+            expected_j, r_mean, r_sd = _fecundity_components(k.fecundity, z[j])
+            for i in 1:m
+                K[i, j] = expected_j * truncated_recruit(r_mean, r_sd, z[i], k.domain) * h
+            end
+        end
+    elseif k.eviction == DiscreteExtrema && decomp_test !== nothing
+        # Build corrected recruit size density (integrating to 1) first, then scale by expected offspring
+        _, r_mean, r_sd = decomp_test
+        d = Normal(r_mean, r_sd)
+        lower_tail, upper_tail = recruit_tails(r_mean, r_sd, k.domain)
+        r_vec = Vector{T}(undef, m)
         for i in 1:m
-            K[i, j] = k.fecundity(z[i], z[j]) * h
+            r_vec[i] = pdf(d, z[i]) * h
+        end
+        r_vec[1] += lower_tail
+        r_vec[m] += upper_tail
+        for j in 1:m
+            expected_j, _, _ = _fecundity_components(k.fecundity, z[j])
+            for i in 1:m
+                K[i, j] = expected_j * r_vec[i]
+            end
+        end
+    else
+        for j in 1:m
+            for i in 1:m
+                K[i, j] = k.fecundity(z[i], z[j]) * h
+            end
         end
     end
 
