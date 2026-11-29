@@ -1,7 +1,7 @@
 name = "IntegralProjectionModels"
 uuid = "00376763-44f4-49c9-a075-cdcba60854bb"
-authors = ["Simon Frost"]
 version = "0.2.1"
+authors = ["Simon Frost"]
 
 [deps]
 CommonSolve = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
@@ -27,9 +27,9 @@ Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
 Turing = "fce5fe82-541a-59a6-adf8-730c64b5f9a0"
 
 [sources]
-MatrixProjectionModels = {path = "../MatrixProjectionModels.jl"}
-ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
-StructuredPopulationCore = {path = "../ProjectionModels.jl"}
+MatrixProjectionModels = {url = "https://github.com/ecorecipes/MatrixProjectionModels.jl"}
+ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceCore.jl"}
+StructuredPopulationCore = {rev = "main", url = "https://github.com/ecorecipes/ProjectionModels.jl"}
 
 [extensions]
 IntegralProjectionModelsCatlabExt = "Catlab"
@@ -54,7 +54,7 @@ ResilienceCore = "0.1.2"
 SciMLBase = "3.58"
 StatsFuns = "1, 2"
 StructuredPopulationCore = "0.1.4"
-julia = "1.11"
+julia = "1.13"
 
 [extras]
 CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
