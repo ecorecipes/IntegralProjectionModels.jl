@@ -1,13 +1,13 @@
 """
 Categorical composition tools for Integral Projection Models.
 
-General-purpose "lowering" functions inspired by applied category theory:
+General-purpose kernel/matrix operators inspired by applied category theory:
 
-- **Left Kan extension**: kernel function → matrix (IPM → MPM discretisation)
-- **Right Kan extension**: matrix → piecewise-constant kernel (MPM → IPM refinement)
-- **Stratification**: local kernel + dispersal → block-structured spatial matrix
-- **Coarsening**: fine matrix → coarse matrix via bin aggregation (pushforward)
-- **Kernel composition**: sum sub-kernels additively (UWD evaluation without Catlab)
+- **`left_kan_extension`**: kernel density → matrix (midpoint discretisation / projection)
+- **`right_kan_extension`**: matrix → piecewise-constant kernel density (bin-wise embedding)
+- **`stratify`**: local matrix + coupling → block-structured spatial matrix
+- **`coarsen`**: fine matrix → coarse matrix via equal-bin aggregation
+- **`compose_kernels`**: sum sub-kernels additively on a shared domain (without Catlab)
 
 `left_kan_extension`, `right_kan_extension`, `stratify`, `coarsen` and `compose_from_uwd`
 are defined in StructuredPopulationCore.jl, for the domain and matrix types shared by the
@@ -16,7 +16,8 @@ CategoricalPopulationDynamics.jl extends, so the names can be used unqualified w
 packages loaded. `compose_kernels` is defined below.
 
 None of these needs Catlab.jl; the Catlab extension (`IntegralProjectionModelsCatlabExt`)
-adds UWD- and FinFunction-aware methods.
+adds `compose_from_uwd` on `ContinuousDomain` (for general `FinFunction` coarsening and
+true UWD-wired composition, use `CategoricalPopulationDynamics.jl`).
 """
 
 """

@@ -10,19 +10,25 @@ models from smaller, reusable parts.
 
 Key ideas:
 
-- **Sub-kernels as morphisms**: each vital rate process
-  (survival-growth, fecundity, seed bank transitions) is a morphism in a
-  Markov category
-- **Operadic composition**: an undirected wiring diagram (UWD) specifies
-  *how* sub-processes share trait axes; the composition rule sums their
-  contributions
-- **Left/Right Kan extensions**: translate between IPMs (continuous
-  kernels) and MPMs (discrete matrices), with quantified approximation
-  error
+- **Sub-kernels as nonnegative transition operators**: each vital rate
+  process (survival-growth, fecundity, seed bank transitions) is a
+  nonnegative transition kernel (positive linear operator on measures).
+  Note that survival-growth is *sub-Markovian* ($\int P(z', z)\,dz' = s(z) \le 1$)
+  and fecundity is *non-conservative* ($\int F(z', z)\,dz'$ can exceed 1),
+  so the full projection kernel $K = P + F$ is not a conservative Markov
+  kernel in a Markov category.
+- **Additive kernel composition**: sub-processes acting on the same
+  continuous domain sum their kernel densities (`compose_kernels` /
+  `compose_from_uwd`; for true multi-junction UWD-wired composition, see
+  `OpenCommunity` / `compose` in `CategoricalPopulationDynamics.jl`)
+- **Discretisation and piecewise-constant embedding** (`left_kan_extension`
+  / `right_kan_extension`): translate between continuous IPM kernels and
+  discrete matrices, with quantified grid-retraction and $L^2$
+  reconstruction error
 - **Stratification**: extend a local model to multiple spatial patches
-  via a pullback construction
-- **Functorial semantics**: derive multiple analyses (deterministic
-  projection, sensitivity, stochastic simulation) from a single model
+  via Kronecker-product coupling (`stratify`)
+- **Multiple analyses from one model**: derive deterministic projection,
+  sensitivity/elasticity, and stochastic simulation from a single model
   specification
 
 This vignette demonstrates these ideas using the Ligustrum general IPM
@@ -131,10 +137,15 @@ end
 
     offspring_size (generic function with 1 method)
 
-## Sub-Kernels as Morphisms
+## Sub-Kernels as Nonnegative Transition Kernels
 
-In the Markov category **Krn**, each vital rate process is a morphism.
-We define the Ligustrum sub-kernels as standalone functions:
+Each vital rate process is represented as a nonnegative transition
+kernel (positive linear integral operator). Survival-growth $P(z', z)$
+is sub-Markovian ($\int P(z', z)\,dz' = s(z) \le 1$) while fecundity
+$F(z', z)$ is non-conservative (total offspring production can exceed 1),
+so their sum $K = P + F$ is a general nonnegative projection kernel rather
+than a conservative morphism in a Markov category. We define the
+Ligustrum sub-kernels as standalone functions:
 
 ``` julia
 # CC: survival-growth kernel P(z', z)
@@ -148,14 +159,17 @@ F_kernel(z_new, z, p) = repr_prob(z, p) * seed_prod(z, p) * (1 - p.g_i) *
 
     F_kernel (generic function with 1 method)
 
-## Operadic Composition via UWD (Simple IPM)
+## Additive Composition via UWD (Simple IPM)
 
 Before tackling the full general IPM, consider the simpler case where
-$K = P + F$ — a single continuous state with no seed bank. The
-decomposition into survival-growth and fecundity sub-kernels is captured
-by an **undirected wiring diagram** (UWD): two boxes share the same
-trait axes $(z, z')$, and the operad’s composition rule sums their
-contributions.
+$K = P + F$ — a single continuous state with no seed bank. Each box in
+the diagram names a sub-kernel acting on the shared domain `ht_domain`,
+and `compose_from_uwd` discretises and sums all box kernels onto that
+single domain. (Note that `compose_from_uwd` ignores UWD junction wiring
+when summing onto a single shared domain and emits a warning if the UWD
+has more than one junction; for true UWD-wired composition across
+distinct junctions, use `oapply` or `OpenCommunity` / `compose` in
+`CategoricalPopulationDynamics.jl`.)
 
 ``` julia
 # Define the wiring pattern
@@ -363,23 +377,32 @@ end
       (300.0, 300.0)     │    0.019298 │    0.019294 │ 4.0e-6
       (500.0, 400.0)     │         0.0 │         0.0 │ 0.0
 
-### Adjunction Errors
+### Round-Trip (Retraction & Reconstruction) Errors
 
-The adjunction $\mathrm{Lan}_D \dashv D^* \dashv \mathrm{Ran}_D$ has a
-**unit** (MPM self-consistency) and **counit** (round-trip approximation
-quality):
+Although named `left_kan_extension` and `right_kan_extension` for API
+compatibility, these operators are a midpoint quadrature discretisation
+(projection) and piecewise-constant embedding (prolongation) pair rather
+than a composable Left/Right Kan extension adjunction
+$\mathrm{Lan}_D \dashv D^* \dashv \mathrm{Ran}_D$ along the same
+functor. We can measure both the **discrete round-trip error**
+(self-consistency on the midpoint grid) and the **continuous $L^2$
+reconstruction error** on an independent quadrature grid finer than
+`domain_n` (choosing `n_test` strictly larger than and incommensurate
+with `nb` avoids the aliasing artifact where `n_test == nb` evaluates
+only at bin midpoints and artificially reports `~1e-16`!):
 
 ``` julia
-function adjunction_errors(kernel_fn, domain_n)
+function roundtrip_errors(kernel_fn, domain_n)
     A = left_kan_extension(kernel_fn, domain_n)
     K_pw = right_kan_extension(A, domain_n)
     A_roundtrip = left_kan_extension(K_pw, domain_n)
 
-    # Unit error: should be ~0 for midpoint rule
+    # Discrete round-trip error: ~0 for midpoint rule on piecewise-constant kernel
     unit_err = norm(A_roundtrip - A) / norm(A)
 
-    # Counit error: L2 on fine grid
-    n_test = 200
+    # Continuous L2 reconstruction error on an independent finer grid
+    # (avoiding n_test == domain_n.n_meshpoints, which aliases to exact bin midpoints!)
+    n_test = max(4 * domain_n.n_meshpoints + 1, 501)
     test_dom = ContinuousDomain(L, U, n_test)
     z_test = meshpoints(test_dom)
     h_test = step_size(test_dom)
@@ -395,30 +418,20 @@ function adjunction_errors(kernel_fn, domain_n)
     return unit_err, counit_err, λ_err
 end
 
-println("  n_bins │ Unit (η)    │ Counit (ε)  │ |λ - λ_ref|")
+println("  n_bins │ Round-trip  │ L2 recon    │ |λ - λ_ref|")
 println(" ────────┼─────────────┼─────────────┼────────────")
 for nb in [5, 10, 20, 50, 100, 200]
     dom_nb = ContinuousDomain(L, U, nb)
-    η, ε, λe = adjunction_errors(cc_fn, dom_nb)
+    η, ε, λe = roundtrip_errors(cc_fn, dom_nb)
     println("  $(lpad(nb, 5)) │ $(lpad(round(η, sigdigits=2), 11)) │ $(lpad(round(ε, sigdigits=2), 11)) │ $(lpad(round(λe, sigdigits=2), 10))")
 end
-
-println()
-println("Unit η ≈ 0:  midpoint rule is self-consistent under round-trip")
-println("Counit ε → 0: piecewise IPM converges to original as bins refine")
 ```
 
-      n_bins │ Unit (η)    │ Counit (ε)  │ |λ - λ_ref|
-     ────────┼─────────────┼─────────────┼────────────
-          5 │         0.0 │         3.9 │        1.4
-         10 │         0.0 │         2.2 │       0.24
-         20 │         0.0 │         1.1 │    0.00041
-         50 │         0.0 │        0.46 │     1.6e-6
-        100 │         0.0 │        0.21 │     3.8e-7
-        200 │         0.0 │     9.3e-17 │     8.4e-8
-
-    Unit η ≈ 0:  midpoint rule is self-consistent under round-trip
-    Counit ε → 0: piecewise IPM converges to original as bins refine
+On an independent finer grid, the $L^2$ piecewise-constant
+reconstruction error decreases smoothly at $O(h)$ (halving each time
+`n_bins` doubles: e.g., from $\approx 0.21$ at `n_bins = 100` to
+$\approx 0.10$ at `n_bins = 200`), while the discrete round-trip error
+remains `0.0` (up to floating-point rounding) at every resolution.
 
 ## Stratification: Spatial Extension
 
@@ -492,10 +505,15 @@ A_direct_20 = left_kan_extension(cc_fn, coarse_domain)
 
 ### Coarsening with Catlab FinFunction
 
-The same coarsening can be expressed categorically using a Catlab
-`FinFunction`:
+General `FinFunction`-based coarsening (including measure-weighted
+functorial coarsening `coarsen(A, f, weights)` that composes strictly
+under unequal fibre sizes and preserves the Perron–Frobenius eigenvalue
+exactly when weighted by the right eigenvector) is provided by
+`CategoricalPopulationDynamics.jl`:
 
 ``` julia
+using CategoricalPopulationDynamics
+
 n_fine = 100
 n_coarse = 20
 bins_per_coarse = n_fine ÷ n_coarse
@@ -592,24 +610,37 @@ E_DD = E[(n_ht+1):(n_ht+n_b), (n_ht+1):(n_ht+n_b)]
       DC (from seedbank):0.055  (5.5%)
       DD (stay in bank): 0.0  (0.0%)
 
-### F_stoch: Stochastic Simulation
+### Deterministic Trajectory vs Stochastic Environment Resampling
+
+Running `IPMProblem(GeneralIPM(), mega_ctrl, ...)` with a single fixed
+`MegaKernel` is a **deterministic** trajectory projection (any gap
+between the finite-horizon geometric mean of `sol.lambdas` and the
+asymptotic eigenvalue $\lambda_{\mathrm{ctrl}} \approx 1.2221$ reflects
+transient convergence from the non-equilibrium initial state `n0`, not
+stochasticity).
+
+For genuine environmental stochasticity across the control (`K_ctrl`)
+and canopy-removal (`K_cr`) environments, pass
+`StochasticKernelResampled()` with a sequence of sampled environment
+indices:
 
 ``` julia
-# Stochastic projection using the full mega-kernel
+using Random
+
+# 1. Deterministic trajectory (transient approach to asymptotic λ_ctrl)
 n0 = vcat(uniform_population(ht_domain), [20.0])
-prob = IPMProblem(GeneralIPM(), mega_ctrl, (ht=ht_domain, b=b_domain),
+prob_det = IPMProblem(GeneralIPM(), mega_ctrl, (ht=ht_domain, b=b_domain),
     n0, (0, 50))
-sol = solve(prob)
+sol_det = solve(prob_det)
+transient_λ = exp(mean(log.(sol_det.lambdas[5:end])))
 
-# Per-step growth rates
-mean_λ = exp(mean(log.(sol.lambdas[5:end])))
+# 2. Genuine environmental stochasticity: iid resampling between control & CR matrices
+rng = Random.Xoshiro(42)
+prob_stoch = IPMProblem(StochasticKernelResampled(), [K_ctrl, K_cr],
+    ht_domain, n0, (0, 200))
+sol_stoch = solve(prob_stoch; kernel_seq = rand(rng, 1:2, 200))
+λ_s = exp(mean(log.(sol_stoch.lambdas[20:end])))
 ```
-
-    1.2102277677043465
-
-    F_stoch (stochastic projection):
-      Geometric mean λ (after burn-in) = 1.2102
-      Asymptotic λ                     = 1.2221
 
 ## Commutation: Discretise then Stratify = Stratify then Discretise
 
@@ -646,18 +677,20 @@ comm_error = norm(A_path1 - A_path2) / norm(A_path1)
     Commutation: ||Path1 - Path2|| / ||Path1|| = 8.9e-17
     Commutes: true
 
-## Summary of Categorical Constructions
+## Summary of Categorical-Style Operations
 
-| Construction | Category theory | Function | What it does |
+| Construction | Interpretation | Function | What it does |
 |----|----|----|----|
-| Kernel composition | Operadic algebra (UWD) | `compose_from_uwd` / `compose_kernels` | Sum sub-kernels sharing trait axes |
-| IPM → MPM | Left Kan extension | `left_kan_extension` | Discretise kernel → matrix |
-| MPM → IPM | Right Kan extension | `right_kan_extension` | Matrix → piecewise kernel |
-| Spatial model | Pullback (stratification) | `stratify` | Local dynamics + dispersal |
-| Bin aggregation | Pushforward | `coarsen` | Fine → coarse matrix |
-| Multiple analyses | Functorial semantics | `solve`, `sensitivity`, … | One model, many outputs |
+| Kernel composition | Additive sum on shared domain | `compose_from_uwd` / `compose_kernels` | Sum sub-kernels on one continuous domain |
+| IPM → MPM | Quadrature discretisation | `left_kan_extension` | Discretise kernel density → matrix |
+| MPM → IPM | Piecewise-constant embedding | `right_kan_extension` | Matrix → piecewise-constant kernel |
+| Spatial model | Kronecker stratification | `stratify` | Local dynamics + dispersal coupling |
+| Bin aggregation | Uniform / weighted coarsening | `coarsen` | Fine → coarse matrix |
+| Multiple analyses | Deterministic, sensitivity, stochastic | `solve`, `sensitivity`, … | One model, many outputs |
 
-The `IntegralProjectionModels.categorical` module provides these
-operations without requiring Catlab. When Catlab is loaded, the
-extension adds UWD evaluation (`compose_from_uwd`) and
-`FinFunction`-based coarsening.
+`IntegralProjectionModels.jl` re-exports these core operations from
+`StructuredPopulationCore` without requiring Catlab. When Catlab is
+loaded, `IntegralProjectionModelsCatlabExt` adds `compose_from_uwd` on
+`ContinuousDomain`; for `FinFunction`-based (including measure-weighted
+functorial) coarsening and true UWD-wired community composition, use
+`CategoricalPopulationDynamics.jl`.
