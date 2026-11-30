@@ -12,7 +12,7 @@ Key ideas:
 - **Stratification**: extend a local model to multiple spatial patches via a pullback construction
 - **Functorial semantics**: derive multiple analyses (deterministic projection, sensitivity, stochastic simulation) from a single model specification
 
-This vignette demonstrates these ideas using the Ligustrum general IPM from [vignette 07](07_general_ipm.qmd), which includes a discrete seed bank.
+This vignette demonstrates these ideas using the Ligustrum general IPM from [vignette 07](07_general_ipm.md), which includes a discrete seed bank.
 
 ## Setup
 
@@ -166,9 +166,9 @@ println("Simple IPM (P + F, no seed bank) λ = ", round(λ_simple, digits=4))
 
 The full Ligustrum model has four transition blocks forming the mega-kernel:
 
-$$
+```math
 K = \begin{pmatrix} K_{CC} & K_{DC} \\ K_{CD} & K_{DD} \end{pmatrix}
-$$
+```
 
 Each block is a morphism between different state spaces. We build this using the existing `MegaKernel` infrastructure, but the sub-kernels are defined as standalone functions — ready for categorical composition.
 
@@ -258,7 +258,9 @@ end
 
 The **right Kan extension** constructs a piecewise-constant kernel from a matrix — the most conservative continuous representation of an MPM:
 
-$$K_{\mathrm{pw}}(z', z) = \frac{A_{ij}}{h} \quad \text{where } z \in B_j,\; z' \in B_i$$
+```math
+K_{\mathrm{pw}}(z', z) = \frac{A_{ij}}{h} \quad \text{where } z \in B_j,\; z' \in B_i
+```
 
 ```@example ipm
 # Discretise at n=20, then reconstruct
@@ -391,9 +393,11 @@ println("Reference (n=500):         λ = ", round(λ_ref, digits=6))
 
 ### Coarsening with Catlab FinFunction
 
-The same coarsening can be expressed categorically using a Catlab `FinFunction`:
+General `FinFunction`-based coarsening (including measure-weighted functorial coarsening `coarsen(A, f, weights)` that composes strictly under unequal fibre sizes and preserves the Perron–Frobenius eigenvalue exactly when weighted by the right eigenvector) is provided by `CategoricalPopulationDynamics.jl`:
 
-```@example ipm
+```julia
+using CategoricalPopulationDynamics
+
 n_fine = 100
 n_coarse = 20
 bins_per_coarse = n_fine ÷ n_coarse
@@ -405,11 +409,7 @@ coarsening_map = FinFunction(
 )
 
 A_coarsened_ff = coarsen(A_fine, coarsening_map)
-```
-
-```@example ipm
-println("Coarsened via FinFunction matches domain-based: ",
-    isapprox(A_coarsened, A_coarsened_ff))
+isapprox(A_coarsened, A_coarsened_ff)  # true
 ```
 
 ## Functorial Semantics
@@ -531,4 +531,4 @@ println("Commutes: ", comm_error < 1e-12)
 | Bin aggregation | Pushforward | `coarsen` | Fine → coarse matrix |
 | Multiple analyses | Functorial semantics | `solve`, `sensitivity`, ... | One model, many outputs |
 
-The `IntegralProjectionModels.categorical` module provides these operations without requiring Catlab. When Catlab is loaded, the extension adds UWD evaluation (`compose_from_uwd`) and `FinFunction`-based coarsening.
+`IntegralProjectionModels.jl` re-exports these core operations from `StructuredPopulationCore` without requiring Catlab. When Catlab is loaded, `IntegralProjectionModelsCatlabExt` adds `compose_from_uwd` on `ContinuousDomain`; for `FinFunction`-based (including measure-weighted functorial) coarsening and true UWD-wired community composition, use `CategoricalPopulationDynamics.jl`.

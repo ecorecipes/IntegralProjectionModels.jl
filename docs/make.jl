@@ -2,8 +2,16 @@ using Documenter
 using IntegralProjectionModels
 using StructuredPopulationCore
 
+ENV["GKSwstype"] = "100"
+
 makedocs(;
     modules = [IntegralProjectionModels, StructuredPopulationCore],
+    remotes = Dict(
+        pkgdir(StructuredPopulationCore) => (
+            Documenter.Remotes.GitHub("ecorecipes", "ProjectionModels.jl"),
+            "main",
+        ),
+    ),
     warnonly = true,
     authors = "Simon Frost",
     sitename = "IntegralProjectionModels.jl",
