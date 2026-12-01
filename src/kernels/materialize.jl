@@ -201,6 +201,96 @@ Return the stored matrix directly.
 materialize(k::MatrixKernel) = k.matrix
 materialize(K::AbstractMatrix) = K
 
+# --- Multi-dimensional (ProductDomain) & separable (ProductKernel) materialization ---
+
+@inline function _eval_state_fn(f, z::Tuple)
+    applicable(f, z) && return f(z)
+    return f(z...)
+end
+
+@inline function _eval_pair_fn(f, zp::Tuple, z::Tuple)
+    applicable(f, zp, z) && return f(zp, z)
+    return f(zp..., z...)
+end
+
+function materialize(k::PKernel{<:Any,<:Any,<:ProductDomain})
+    pts = meshpoints(k.domain)
+    w = meshweights(k.domain)
+    m = length(pts)
+    T = typeof(w[1] * _eval_state_fn(k.survival, pts[1]) *
+               _eval_pair_fn(k.growth, pts[1], pts[1]))
+    K = zeros(T, m, m)
+
+    if k.eviction == TruncatedDistributions
+        G = zeros(T, m, m)
+        for j in 1:m
+            zj = pts[j]
+            col_sum = zero(T)
+            for i in 1:m
+                gij = _eval_pair_fn(k.growth, pts[i], zj) * w[i]
+                G[i, j] = gij
+                col_sum += gij
+            end
+            s_j = _eval_state_fn(k.survival, zj)
+            scale = col_sum > zero(T) ? s_j / col_sum : zero(T)
+            for i in 1:m
+                K[i, j] = G[i, j] * scale
+            end
+        end
+    else
+        for j in 1:m
+            zj = pts[j]
+            s_j = _eval_state_fn(k.survival, zj)
+            for i in 1:m
+                K[i, j] = s_j * _eval_pair_fn(k.growth, pts[i], zj) * w[i]
+            end
+        end
+    end
+
+    return K
+end
+
+function materialize(k::FKernel{<:Any,<:ProductDomain})
+    pts = meshpoints(k.domain)
+    w = meshweights(k.domain)
+    m = length(pts)
+    T = typeof(w[1] * _eval_pair_fn(k.fecundity, pts[1], pts[1]))
+    K = zeros(T, m, m)
+    for j in 1:m
+        zj = pts[j]
+        for i in 1:m
+            K[i, j] = _eval_pair_fn(k.fecundity, pts[i], zj) * w[i]
+        end
+    end
+    return K
+end
+
+function materialize(k::CustomKernel{<:Any,<:ProductDomain})
+    pts = meshpoints(k.domain)
+    w = meshweights(k.domain)
+    m = length(pts)
+    T = typeof(w[1] * _eval_pair_fn(k.func, pts[1], pts[1]))
+    K = zeros(T, m, m)
+    for j in 1:m
+        zj = pts[j]
+        for i in 1:m
+            K[i, j] = _eval_pair_fn(k.func, pts[i], zj) * w[i]
+        end
+    end
+    return K
+end
+
+"""
+    materialize(pk::ProductKernel) -> Matrix
+
+Discretise a separable multi-dimensional [`ProductKernel`](@ref) via Kronecker
+products in column-major axis order (`kron(M2, M1)` in 2D).
+"""
+function materialize(pk::ProductKernel)
+    mats = map(materialize, pk.kernels)
+    return foldl((acc, M) -> kron(M, acc), Base.Iterators.drop(mats, 1); init=first(mats))
+end
+
 """
     materialize(mk::MegaKernel) -> Matrix
 
@@ -216,14 +306,14 @@ function materialize(mk::MegaKernel)
     total = sum(state_sizes)
 
     # Compute offsets for each state
-    offsets = Dict{Symbol, Int}()
+    offsets = Dict{Symbol,Int}()
     offset = 0
     for (name, sz) in zip(state_names, state_sizes)
         offsets[name] = offset
         offset += sz
     end
 
-    materialized = Dict{Tuple{Symbol, Symbol}, AbstractMatrix}()
+    materialized = Dict{Tuple{Symbol,Symbol},AbstractMatrix}()
     for (key, kernel) in mk.kernels
         materialized[key] = materialize(kernel)
     end

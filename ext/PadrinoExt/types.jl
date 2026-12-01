@@ -3,11 +3,9 @@ Types for the PADRINO extension.
 """
 
 # Table names in the PADRINO database
-const PADRINO_TABLES = [
-    "Metadata", "StateVariables", "ContinuousDomains",
-    "IntegrationRules", "StateVectors", "IpmKernels", "VitalRateExpr",
-    "ParameterValues", "EnvironmentalVariables", "ParSetIndices"
-]
+const PADRINO_TABLES = ["Metadata", "StateVariables", "ContinuousDomains",
+                        "IntegrationRules", "StateVectors", "IpmKernels", "VitalRateExpr",
+                        "ParameterValues", "EnvironmentalVariables", "ParSetIndices"]
 
 const PADRINO_BASE_URL = "https://raw.githubusercontent.com/padrinoDB/Padrino/main/padrino-database/clean/"
 
@@ -71,7 +69,7 @@ struct ModelTypeInfo
     sim_gen::String      # "simple" or "general"
     di_dd::String        # "di" or "dd"
     det_stoch::String    # "det" or "stoch"
-    kern_param::Union{String, Nothing}  # "kern" or "param" (only for stoch)
+    kern_param::Union{String,Nothing}  # "kern" or "param" (only for stoch)
     uses_age::Bool
     has_par_sets::Bool   # par_set_indices present (deterministic expansion)
 end

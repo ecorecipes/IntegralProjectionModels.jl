@@ -59,14 +59,14 @@
             PKernel(s, g, small_domain) + FKernel(f, small_domain)
         end
 
-        env_sampler(t) = (s_int = 2.0 + 0.3 * randn(),)
+        env_sampler(t) = (s_int=2.0 + 0.3 * randn(),)
 
         prob = IPMProblem(StochasticParameterResampled(),
-            build_kernel, small_domain, n0_s, (0, 200);
-            env_state = env_sampler)
+                          build_kernel, small_domain, n0_s, (0, 200);
+                          env_state=env_sampler)
         sol = solve(prob)
 
-        λ_s = stochastic_growth_rate(sol; burn_in = 50)
+        λ_s = stochastic_growth_rate(sol; burn_in=50)
         @test λ_s > 0
         @test isfinite(λ_s)
     end

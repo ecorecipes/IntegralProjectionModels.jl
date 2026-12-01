@@ -10,11 +10,11 @@ random parameter values for stochastic parameter-resampled models.
 """
 function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
     env_vars = pm.environmental_variables
-    isempty(env_vars) && return t -> Dict{String, Float64}()
+    isempty(env_vars) && return t -> Dict{String,Float64}()
 
     # Parse each environmental variable specification
-    samplers = Pair{String, Any}[]
-    param_data = Dict{String, Any}()
+    samplers = Pair{String,Any}[]
+    param_data = Dict{String,Any}()
 
     for ev in env_vars
         model_type = ev[:model_type]
@@ -49,7 +49,7 @@ function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
 
     # Return a function that samples all environmental variables
     function env_sampler(t)
-        result = Dict{String, Float64}()
+        result = Dict{String,Float64}()
         for (name, fn) in samplers
             try
                 result[name] = fn(param_data)
@@ -111,7 +111,8 @@ function _parse_env_range(range_str::String)
         parts = split(range_str, ":")
         if length(parts) == 2
             try
-                return collect(parse(Float64, strip(parts[1])):parse(Float64, strip(parts[2])))
+                return collect(parse(Float64, strip(parts[1])):parse(Float64,
+                                                                     strip(parts[2])))
             catch
             end
         end
@@ -119,7 +120,7 @@ function _parse_env_range(range_str::String)
 
     # Try parsing as c(...) vector
     if startswith(range_str, "c(") && endswith(range_str, ")")
-        inner = range_str[3:end-1]
+        inner = range_str[3:(end - 1)]
         try
             return [parse(Float64, strip(v)) for v in split(inner, ",")]
         catch

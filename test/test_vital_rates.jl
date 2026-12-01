@@ -59,7 +59,7 @@
         vr = CustomVitalRate(z -> 0.5 * z)
         @test vr(2.0) ≈ 1.0
 
-        vr2 = CustomVitalRate((z, p) -> p.a + p.b * z, (a = 1.0, b = 0.5))
+        vr2 = CustomVitalRate((z, p) -> p.a + p.b * z, (a=1.0, b=0.5))
         @test vr2(2.0) ≈ 2.0
     end
 end

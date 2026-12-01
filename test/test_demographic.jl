@@ -43,14 +43,15 @@ using StructuredPopulationCore: quasi_extinction
 
         # A CustomKernel cannot be split into survival vs fecundity -> error
         badprob = IPMProblem(Demographic(), CustomKernel((z2, z1) -> 0.5, domain),
-            domain, Float64.(n0), (0, 2))
+                             domain, Float64.(n0), (0, 2))
         @test_throws ErrorException solve(badprob, DirectIteration())
     end
 
     @testset "subcritical model goes extinct (ensemble + quasi_extinction)" begin
         kernel2 = PKernel(z -> 0.2, grow, domain) +
                   FKernel((z2, z1) -> (z1 > 3.0 ? 0.1 : 0.0) *
-                          exp(-((z2 - 1.0)^2) / (2 * 0.25)) / (0.5 * sqrt(2π)), domain)
+                                      exp(-((z2 - 1.0)^2) / (2 * 0.25)) / (0.5 * sqrt(2π)),
+                          domain)
         dprob = IPMProblem(Demographic(), kernel2, domain, Float64.(n0), (0, 40))
         totals, _ = demographic_ensemble(dprob; n_reps=200, rng=rng)
         @test size(totals) == (41, 200)

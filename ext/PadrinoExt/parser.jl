@@ -71,17 +71,18 @@ function tokenize(expr::AbstractString)
                     i += 1
                 end
             end
-            push!(tokens, Token(TOK_NUMBER, expr[start:i-1], start))
+            push!(tokens, Token(TOK_NUMBER, expr[start:(i - 1)], start))
             continue
         end
 
         # Identifiers (including dots for R names like is.na)
         if isletter(c) || c == '_' || c == '.'
             start = i
-            while i <= n && (isletter(expr[i]) || isdigit(expr[i]) || expr[i] == '_' || expr[i] == '.')
+            while i <= n && (isletter(expr[i]) || isdigit(expr[i]) || expr[i] == '_' ||
+                             expr[i] == '.')
                 i += 1
             end
-            push!(tokens, Token(TOK_IDENT, expr[start:i-1], start))
+            push!(tokens, Token(TOK_IDENT, expr[start:(i - 1)], start))
             continue
         end
 
@@ -97,25 +98,37 @@ function tokenize(expr::AbstractString)
                 i += 1
             end
             i += 1  # skip closing quote
-            push!(tokens, Token(TOK_STRING, expr[start+1:i-2], start))
+            push!(tokens, Token(TOK_STRING, expr[(start + 1):(i - 2)], start))
             continue
         end
 
         # Two-character operators
         if i + 1 <= n
-            two = expr[i:i+1]
+            two = expr[i:(i + 1)]
             if two == "<="
-                push!(tokens, Token(TOK_LE, "<=", i)); i += 2; continue
+                push!(tokens, Token(TOK_LE, "<=", i))
+                i += 2
+                continue
             elseif two == ">="
-                push!(tokens, Token(TOK_GE, ">=", i)); i += 2; continue
+                push!(tokens, Token(TOK_GE, ">=", i))
+                i += 2
+                continue
             elseif two == "=="
-                push!(tokens, Token(TOK_EQ, "==", i)); i += 2; continue
+                push!(tokens, Token(TOK_EQ, "==", i))
+                i += 2
+                continue
             elseif two == "!="
-                push!(tokens, Token(TOK_NE, "!=", i)); i += 2; continue
+                push!(tokens, Token(TOK_NE, "!=", i))
+                i += 2
+                continue
             elseif two == "&&"
-                push!(tokens, Token(TOK_AND, "&&", i)); i += 2; continue
+                push!(tokens, Token(TOK_AND, "&&", i))
+                i += 2
+                continue
             elseif two == "||"
-                push!(tokens, Token(TOK_OR, "||", i)); i += 2; continue
+                push!(tokens, Token(TOK_OR, "||", i))
+                i += 2
+                continue
             end
         end
 
@@ -179,7 +192,7 @@ end
 struct RCall <: RExpr
     func::String
     args::Vector{RExpr}
-    kwargs::Vector{Pair{String, RExpr}}
+    kwargs::Vector{Pair{String,RExpr}}
 end
 
 struct RBinOp <: RExpr
@@ -337,7 +350,7 @@ function parse_primary(p::Parser)
         if peek(p).type == TOK_LPAREN
             advance!(p)  # consume '('
             args = RExpr[]
-            kwargs = Pair{String, RExpr}[]
+            kwargs = Pair{String,RExpr}[]
 
             if peek(p).type != TOK_RPAREN
                 _parse_call_arg!(p, args, kwargs)
@@ -354,7 +367,7 @@ function parse_primary(p::Parser)
         if peek(p).type == TOK_COLON
             advance!(p)
             right = parse_primary(p)
-            return RCall("seq", [RIdent(name), right], Pair{String, RExpr}[])
+            return RCall("seq", [RIdent(name), right], Pair{String,RExpr}[])
         end
 
         return RIdent(name)
@@ -367,7 +380,7 @@ function parse_primary(p::Parser)
         return expr
     end
 
-    error("Unexpected token $(t.type) ('$(t.value)') at position $(t.pos)")
+    return error("Unexpected token $(t.type) ('$(t.value)') at position $(t.pos)")
 end
 
 function _parse_call_arg!(p::Parser, args, kwargs)
@@ -384,5 +397,5 @@ function _parse_call_arg!(p::Parser, args, kwargs)
         # Not a kwarg, rewind
         p.pos = saved_pos
     end
-    push!(args, parse_or(p))
+    return push!(args, parse_or(p))
 end

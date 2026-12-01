@@ -8,7 +8,7 @@ PADRINO database querying functions.
 Subset a PadrinoDB to specific IPM IDs.
 """
 function _pdb_subset(pdb::IPM.PadrinoDB, ipm_ids::Vector{String})
-    tables = Dict{String, Any}()
+    tables = Dict{String,Any}()
 
     for (tab_name, df) in pdb.tables
         if DataFrames.ncol(df) > 0 && :ipm_id in DataFrames.propertynames(df)

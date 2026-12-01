@@ -12,7 +12,7 @@ end
 
 function NormalGrowth(intercept, slope, sigma)
     T = promote_type(typeof(intercept), typeof(slope), typeof(sigma))
-    NormalGrowth{T}(T(intercept), T(slope), T(sigma))
+    return NormalGrowth{T}(T(intercept), T(slope), T(sigma))
 end
 
 function (g::NormalGrowth)(z_prime, z)
@@ -40,7 +40,7 @@ end
 
 function LogNormalGrowth(intercept, slope, sigma)
     T = promote_type(typeof(intercept), typeof(slope), typeof(sigma))
-    LogNormalGrowth{T}(T(intercept), T(slope), T(sigma))
+    return LogNormalGrowth{T}(T(intercept), T(slope), T(sigma))
 end
 
 function (g::LogNormalGrowth)(z_prime, z)

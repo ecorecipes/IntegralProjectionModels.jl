@@ -4,7 +4,6 @@ using LinearAlgebra
 using Distributions
 
 @testset "PADRINO Extension" begin
-
     @testset "Stub functions error without extension" begin
         # Without the extension, these are just function declarations with no methods
         @test pdb_download isa Function
@@ -13,26 +12,29 @@ using Distributions
     end
 
     @testset "PadrinoDB and PadrinoModel types" begin
-        pdb = PadrinoDB(Dict{String, Any}("Metadata" => nothing))
+        pdb = PadrinoDB(Dict{String,Any}("Metadata" => nothing))
         @test pdb isa PadrinoDB
         @test haskey(pdb.tables, "Metadata")
 
-        pm = PadrinoModel(
-            "test_id",
-            Dict{Symbol, Any}(:species_accepted => "Test species"),
-            [Dict{Symbol, Any}(:state_variable => "size", :discrete => false)],
-            [Dict{Symbol, Any}(:state_variable => "size", :lower => 0.0, :upper => 50.0)],
-            [Dict{Symbol, Any}(:kernel_id => "P", :integration_rule => "midpoint")],
-            [Dict{Symbol, Any}(:expression => "size", :n_bins => 100)],
-            [Dict{Symbol, Any}(:kernel_id => "P", :model_family => "CC",
-                               :formula => "P = s * g", :domain_start => "size",
-                               :domain_end => "size")],
-            [Dict{Symbol, Any}(:name => "s", :formula => "s = 1/(1+exp(-(s_int + s_slope * size_1)))",
-                               :model_type => "Evaluated", :kernel_ids => ["P"])],
-            Dict{String, Float64}("s_int" => 2.2, "s_slope" => 0.25),
-            Dict{Symbol, Any}[],
-            Dict{Symbol, Any}[]
-        )
+        pm = PadrinoModel("test_id",
+                          Dict{Symbol,Any}(:species_accepted => "Test species"),
+                          [Dict{Symbol,Any}(:state_variable => "size", :discrete => false)],
+                          [Dict{Symbol,Any}(:state_variable => "size", :lower => 0.0,
+                                            :upper => 50.0)],
+                          [Dict{Symbol,Any}(:kernel_id => "P",
+                                            :integration_rule => "midpoint")],
+                          [Dict{Symbol,Any}(:expression => "size", :n_bins => 100)],
+                          [Dict{Symbol,Any}(:kernel_id => "P", :model_family => "CC",
+                                            :formula => "P = s * g",
+                                            :domain_start => "size",
+                                            :domain_end => "size")],
+                          [Dict{Symbol,Any}(:name => "s",
+                                            :formula => "s = 1/(1+exp(-(s_int + s_slope * size_1)))",
+                                            :model_type => "Evaluated",
+                                            :kernel_ids => ["P"])],
+                          Dict{String,Float64}("s_int" => 2.2, "s_slope" => 0.25),
+                          Dict{Symbol,Any}[],
+                          Dict{Symbol,Any}[])
         @test pm isa PadrinoModel
         @test pm.ipm_id == "test_id"
     end
@@ -65,7 +67,8 @@ using Distributions
 
         @testset "R Expression Parser" begin
             # Access parser through the extension module
-            ext = Base.get_extension(IntegralProjectionModels, :IntegralProjectionModelsPadrinoExt)
+            ext = Base.get_extension(IntegralProjectionModels,
+                                     :IntegralProjectionModelsPadrinoExt)
             if ext !== nothing
                 @testset "Tokenizer" begin
                     tokens = ext.tokenize("1 + 2 * 3")
@@ -141,11 +144,9 @@ using Distributions
                 end
 
                 @testset "Dependency ordering" begin
-                    vrs = Dict{String, Any}(
-                        "a" => :(x + 1),
-                        "b" => :(a * 2),
-                        "c" => :(b + a)
-                    )
+                    vrs = Dict{String,Any}("a" => :(x + 1),
+                                           "b" => :(a * 2),
+                                           "c" => :(b + a))
                     order = ext.resolve_dependency_order(vrs)
                     @test findfirst(==("a"), order) < findfirst(==("b"), order)
                     @test findfirst(==("a"), order) < findfirst(==("c"), order)
@@ -171,7 +172,6 @@ using Distributions
 
             if pdb !== nothing && haskey(pdb.tables, "Metadata") &&
                DataFrames.nrow(pdb.tables["Metadata"]) > 0
-
                 @testset "Query functions" begin
                     species = pdb_species(pdb)
                     @test length(species) > 0

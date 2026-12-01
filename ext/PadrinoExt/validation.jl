@@ -12,14 +12,12 @@ function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol=0.01)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
 
-    results = DataFrames.DataFrame(
-        ipm_id = String[],
-        species = String[],
-        expected_lambda = Union{Float64, Missing}[],
-        computed_lambda = Union{Float64, Missing}[],
-        abs_error = Union{Float64, Missing}[],
-        matches = Bool[]
-    )
+    results = DataFrames.DataFrame(; ipm_id=String[],
+                                   species=String[],
+                                   expected_lambda=Union{Float64,Missing}[],
+                                   computed_lambda=Union{Float64,Missing}[],
+                                   abs_error=Union{Float64,Missing}[],
+                                   matches=Bool[])
 
     for (ipm_id, ipm) in ipms
         # Get expected lambda from metadata
@@ -62,9 +60,10 @@ function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol=0.01)
             matches = isapprox(expected, computed; rtol=rtol)
         end
 
-        push!(results, (ipm_id=ipm_id, species=species,
-                        expected_lambda=expected, computed_lambda=computed,
-                        abs_error=abs_err, matches=matches))
+        push!(results,
+              (ipm_id=ipm_id, species=species,
+               expected_lambda=expected, computed_lambda=computed,
+               abs_error=abs_err, matches=matches))
     end
 
     return results

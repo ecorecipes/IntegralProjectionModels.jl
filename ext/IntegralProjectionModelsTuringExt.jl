@@ -23,8 +23,8 @@ Turing model for fitting IPM vital rates from individual-level data.
 - `fecund_seeds`: seed/offspring count
 """
 Turing.@model function ipm_vital_rates(surv_size, surv_status,
-        growth_size_t, growth_size_t1,
-        fecund_size, fecund_seeds)
+                                       growth_size_t, growth_size_t1,
+                                       fecund_size, fecund_seeds)
     # Survival priors
     s_int ~ Normal(0, 5)
     s_slope ~ Normal(0, 5)
@@ -32,7 +32,7 @@ Turing.@model function ipm_vital_rates(surv_size, surv_status,
     # Growth priors
     g_int ~ Normal(0, 5)
     g_slope ~ Normal(0, 5)
-    g_sigma ~ truncated(Normal(0, 2); lower = 0.01)
+    g_sigma ~ truncated(Normal(0, 2); lower=0.01)
 
     # Fecundity priors
     f_int ~ Normal(0, 5)
@@ -66,9 +66,11 @@ Returns a vector of IPMProblem instances, one per posterior sample,
 suitable for posterior predictive checks or stochastic parameter-resampled IPMs.
 """
 function IntegralProjectionModels.ipm_from_posterior(chain, domain::ContinuousDomain;
-        samples = nothing, recruit_mean = 0.0, recruit_sd = 1.0,
-        establishment_prob = 1.0, n0 = nothing, tspan = (0, 100),
-        rng::AbstractRNG = Random.default_rng())
+                                                     samples=nothing, recruit_mean=0.0,
+                                                     recruit_sd=1.0,
+                                                     establishment_prob=1.0, n0=nothing,
+                                                     tspan=(0, 100),
+                                                     rng::AbstractRNG=Random.default_rng())
     if n0 === nothing
         n0 = IntegralProjectionModels.uniform_population(domain)
     end
@@ -85,7 +87,7 @@ function IntegralProjectionModels.ipm_from_posterior(chain, domain::ContinuousDo
         surv = LinearSurvival(chain[:s_int][i], chain[:s_slope][i])
         growth = NormalGrowth(chain[:g_int][i], chain[:g_slope][i], chain[:g_sigma][i])
         fecund = FecundityRate(chain[:f_int][i], chain[:f_slope][i],
-            recruit_mean, recruit_sd, establishment_prob)
+                               recruit_mean, recruit_sd, establishment_prob)
         P = PKernel(surv, growth, domain)
         F = FKernel(fecund, domain)
         problems[k] = IPMProblem(P + F, domain, n0, tspan)

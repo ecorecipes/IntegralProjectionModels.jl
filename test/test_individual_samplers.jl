@@ -1,7 +1,7 @@
 using Random
 using Statistics
 using StructuredPopulationCore: sample_survives, sample_growth, sample_recruit,
-    expected_offspring, offspring_count, sample_from_density
+                                expected_offspring, offspring_count, sample_from_density
 
 @testset "Individual samplers (IPM vital-rate types)" begin
     rng = Random.Xoshiro(7)
@@ -33,7 +33,8 @@ using StructuredPopulationCore: sample_survives, sample_growth, sample_recruit,
     end
 
     @testset "analytic agrees with generic density fallback" begin
-        g = NormalGrowth(0.2, 1.02, 0.7); z = 5.0
+        g = NormalGrowth(0.2, 1.02, 0.7)
+        z = 5.0
         fb = [sample_from_density(rng, x -> g(x, z), dom) for _ in 1:20000]
         @test isapprox(mean(fb), mean_size(g, z); atol=0.05)
     end

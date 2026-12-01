@@ -36,13 +36,13 @@
 
         # Top-right block should be materialized F
         F_mat = materialize(F)
-        @test K_aug[1:m, m+1:2m] ≈ F_mat
+        @test K_aug[1:m, (m + 1):2m] ≈ F_mat
 
         # Bottom-left block should be identity
-        @test K_aug[m+1:2m, 1:m] ≈ Matrix{Float64}(I, m, m)
+        @test K_aug[(m + 1):2m, 1:m] ≈ Matrix{Float64}(I, m, m)
 
         # Bottom-right block should be zero
-        @test K_aug[m+1:2m, m+1:2m] ≈ zeros(m, m)
+        @test K_aug[(m + 1):2m, (m + 1):2m] ≈ zeros(m, m)
     end
 
     @testset "LaggedKernel show" begin
@@ -112,7 +112,7 @@
 
     @testset "Multi-lag L=2" begin
         # F at lag 2
-        lagged_dict = Dict{Int, typeof(F)}(2 => F)
+        lagged_dict = Dict{Int,typeof(F)}(2 => F)
         lk = LaggedKernel(P, lagged_dict, TimeLagStructure(2))
         K_aug = materialize(lk)
         m = length(mesh)
@@ -141,5 +141,4 @@
         # With normalization, population should stay bounded
         @test all(sum.(sol.u) .< 1e10)
     end
-
 end

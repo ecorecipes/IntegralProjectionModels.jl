@@ -11,7 +11,7 @@ end
 
 function LinearSurvival(intercept, slope)
     T = promote_type(typeof(intercept), typeof(slope))
-    LinearSurvival{T}(T(intercept), T(slope))
+    return LinearSurvival{T}(T(intercept), T(slope))
 end
 
 (s::LinearSurvival)(z) = logistic(s.intercept + s.slope * z)
@@ -30,7 +30,7 @@ end
 
 function QuadraticSurvival(intercept, slope, quadratic)
     T = promote_type(typeof(intercept), typeof(slope), typeof(quadratic))
-    QuadraticSurvival{T}(T(intercept), T(slope), T(quadratic))
+    return QuadraticSurvival{T}(T(intercept), T(slope), T(quadratic))
 end
 
 (s::QuadraticSurvival)(z) = logistic(s.intercept + s.slope * z + s.quadratic * z^2)

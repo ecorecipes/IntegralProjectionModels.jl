@@ -56,7 +56,7 @@
     end
 
     @testset "Normalized iteration" begin
-        prob = IPMProblem(kernel, domain, n0, (0, 50); normalize = true)
+        prob = IPMProblem(kernel, domain, n0, (0, 50); normalize=true)
         sol = solve(prob)
 
         # Population should remain normalized

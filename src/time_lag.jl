@@ -15,7 +15,7 @@ An IPM kernel with time-lagged components.
 - `lagged::D`: Dict mapping lag index → kernel applied to n(t-lag)
 - `lag_structure::TimeLagStructure`: Maximum lag specification
 """
-struct LaggedKernel{K, D}
+struct LaggedKernel{K,D}
     immediate::K
     lagged::D
     lag_structure::TimeLagStructure
@@ -30,14 +30,14 @@ Convenience constructor for the common single-lag case.
 """
 function LaggedKernel(immediate, lagged_kernel; lag::Int=1)
     lag > 0 || throw(ArgumentError("lag must be positive"))
-    lagged = Dict{Int, typeof(lagged_kernel)}(lag => lagged_kernel)
-    LaggedKernel(immediate, lagged, TimeLagStructure(lag))
+    lagged = Dict{Int,typeof(lagged_kernel)}(lag => lagged_kernel)
+    return LaggedKernel(immediate, lagged, TimeLagStructure(lag))
 end
 
 function Base.show(io::IO, lk::LaggedKernel)
     L = lk.lag_structure.max_lag
     n_lagged = length(lk.lagged)
-    print(io, "LaggedKernel(max_lag=$L, $n_lagged lagged component(s))")
+    return print(io, "LaggedKernel(max_lag=$L, $n_lagged lagged component(s))")
 end
 
 """

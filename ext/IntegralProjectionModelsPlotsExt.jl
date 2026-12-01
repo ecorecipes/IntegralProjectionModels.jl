@@ -1,7 +1,7 @@
 module IntegralProjectionModelsPlotsExt
 
 import IntegralProjectionModels as IPM
-import Plots
+using Plots: Plots
 
 # Recipes for `IPMSolution` and materialized IPM kernels are defined via
 # `RecipesBase.@recipe` in `IntegralProjectionModels/src/plotting.jl`, so

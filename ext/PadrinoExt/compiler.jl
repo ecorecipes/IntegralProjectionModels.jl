@@ -16,37 +16,51 @@ using Statistics: mean
 # the AST and dispatch to vectorized C primitives.
 
 """Lookup table for functions that can appear in translated PADRINO expressions."""
-const _EVAL_FUNCS = let d = Dict{Symbol, Any}(
-    # Arithmetic (handled as broadcast)
-    :+ => +, :- => -, :* => *, :/ => /, :^ => ^,
-    # Math
-    :exp => exp, :log => log, :log10 => log10, :log2 => log2,
-    :sqrt => sqrt, :abs => abs, :ceil => ceil, :floor => floor, :round => round,
-    :sin => sin, :cos => cos, :tan => tan, :asin => asin, :acos => acos, :atan => atan,
-    # Comparison
-    :< => <, :> => >, :(<=) => <=, :(>=) => >=, :(==) => ==, :(!=) => !=,
-    # Logic
-    :& => &, :| => |, :! => !,
-    # Element-wise min/max (from R's pmin/pmax)
-    :max => max, :min => min,
-    # Control
-    :ifelse => ifelse,
-    # Distributions
-    :pdf => Distributions.pdf, :cdf => Distributions.cdf, :quantile => Distributions.quantile,
-    :Normal => Distributions.Normal, :LogNormal => Distributions.LogNormal,
-    :Gamma => Distributions.Gamma, :Beta => Distributions.Beta,
-    :Exponential => Distributions.Exponential, :Uniform => Distributions.Uniform,
-    :Cauchy => Distributions.Cauchy, :Weibull => Distributions.Weibull,
-    :Poisson => Distributions.Poisson, :Binomial => Distributions.Binomial,
-    :Bernoulli => Distributions.Bernoulli, :NegativeBinomial => Distributions.NegativeBinomial,
-    :Truncated => Distributions.Truncated,
-    # Type conversion
-    :Float64 => Float64,
-    # Aggregation (these should be pre-computed, but just in case)
-    :sum => sum, :prod => prod, :mean => mean,
-    # NaN check
-    :isnan => isnan,
-); d end
+const _EVAL_FUNCS = let d = Dict{Symbol,Any}(
+                                             # Arithmetic (handled as broadcast)
+                                             :+ => +, :- => -, :* => *, :/ => /, :^ => ^,
+                                             # Math
+                                             :exp => exp, :log => log, :log10 => log10,
+                                             :log2 => log2,
+                                             :sqrt => sqrt, :abs => abs, :ceil => ceil,
+                                             :floor => floor, :round => round,
+                                             :sin => sin, :cos => cos, :tan => tan,
+                                             :asin => asin, :acos => acos, :atan => atan,
+                                             # Comparison
+                                             :< => <, :> => >, :(<=) => <=, :(>=) => >=,
+                                             :(==) => ==, :(!=) => !=,
+                                             # Logic
+                                             :& => &, :| => |, :! => !,
+                                             # Element-wise min/max (from R's pmin/pmax)
+                                             :max => max, :min => min,
+                                             # Control
+                                             :ifelse => ifelse,
+                                             # Distributions
+                                             :pdf => Distributions.pdf,
+                                             :cdf => Distributions.cdf,
+                                             :quantile => Distributions.quantile,
+                                             :Normal => Distributions.Normal,
+                                             :LogNormal => Distributions.LogNormal,
+                                             :Gamma => Distributions.Gamma,
+                                             :Beta => Distributions.Beta,
+                                             :Exponential => Distributions.Exponential,
+                                             :Uniform => Distributions.Uniform,
+                                             :Cauchy => Distributions.Cauchy,
+                                             :Weibull => Distributions.Weibull,
+                                             :Poisson => Distributions.Poisson,
+                                             :Binomial => Distributions.Binomial,
+                                             :Bernoulli => Distributions.Bernoulli,
+                                             :NegativeBinomial =>
+                                                 Distributions.NegativeBinomial,
+                                             :Truncated => Distributions.Truncated,
+                                             # Type conversion
+                                             :Float64 => Float64,
+                                             # Aggregation (these should be pre-computed, but just in case)
+                                             :sum => sum, :prod => prod, :mean => mean,
+                                             # NaN check
+                                             :isnan => isnan)
+    d
+end
 
 """
     _eval_vectorized(expr, env::Dict{Symbol, Any})
@@ -55,7 +69,7 @@ Interpret a scalar Julia expression with automatic broadcasting.
 Every function call is broadcast over array arguments, matching R's
 vectorized evaluation semantics. This avoids Base.eval and JIT compilation.
 """
-function _eval_vectorized(expr::Expr, env::Dict{Symbol, Any})
+function _eval_vectorized(expr::Expr, env::Dict{Symbol,Any})
     if expr.head == :call
         func_sym = expr.args[1]
         if func_sym isa Symbol && haskey(_EVAL_FUNCS, func_sym)
@@ -99,10 +113,10 @@ function _eval_vectorized(expr::Expr, env::Dict{Symbol, Any})
     end
 end
 
-_eval_vectorized(sym::Symbol, env::Dict{Symbol, Any}) = env[sym]
-_eval_vectorized(x::Number, env::Dict{Symbol, Any}) = x
-_eval_vectorized(::LineNumberNode, env::Dict{Symbol, Any}) = nothing
-_eval_vectorized(x::Bool, env::Dict{Symbol, Any}) = x
+_eval_vectorized(sym::Symbol, env::Dict{Symbol,Any}) = env[sym]
+_eval_vectorized(x::Number, env::Dict{Symbol,Any}) = x
+_eval_vectorized(::LineNumberNode, env::Dict{Symbol,Any}) = nothing
+_eval_vectorized(x::Bool, env::Dict{Symbol,Any}) = x
 
 """
     _sanitize_name(name::AbstractString) -> String
@@ -139,9 +153,9 @@ end
 Compile a collection of vital rate expressions into Julia Expr objects,
 sorted in dependency order.
 """
-function compile_vital_rates(vr_exprs::Vector{Dict{Symbol, Any}},
+function compile_vital_rates(vr_exprs::Vector{Dict{Symbol,Any}},
                              state_vars::Vector{String})
-    compiled = Dict{String, Any}()
+    compiled = Dict{String,Any}()
 
     for vr in vr_exprs
         formula = string(vr[:formula])
@@ -179,21 +193,23 @@ For discrete_extrema eviction: wrap distribution calls in `Truncated(dist, L, U)
 so that distributions integrate to 1 within the domain bounds.
 This achieves the same effect as ipmr's discrete_extrema correction.
 """
-function apply_truncation_to_vrs!(compiled_vrs::Dict{String, Any}, lower::Float64, upper::Float64)
+function apply_truncation_to_vrs!(compiled_vrs::Dict{String,Any}, lower::Float64,
+                                  upper::Float64)
     for (name, expr) in compiled_vrs
         compiled_vrs[name] = _wrap_distributions_truncated(expr, lower, upper)
     end
 end
 
 const _DISTRIBUTION_NAMES = Set([:Normal, :LogNormal, :Gamma, :Beta, :Exponential,
-                                  :Uniform, :Cauchy, :Weibull, :Poisson, :Binomial,
-                                  :Bernoulli, :NegativeBinomial])
+                                 :Uniform, :Cauchy, :Weibull, :Poisson, :Binomial,
+                                 :Bernoulli, :NegativeBinomial])
 
 function _wrap_distributions_truncated(expr::Expr, lower::Float64, upper::Float64)
     # Look for pattern: pdf(Distribution(...), eval_point)
     if expr.head == :call && length(expr.args) >= 3 && expr.args[1] == :pdf
         dist_arg = expr.args[2]
-        if dist_arg isa Expr && dist_arg.head == :call && dist_arg.args[1] in _DISTRIBUTION_NAMES
+        if dist_arg isa Expr && dist_arg.head == :call &&
+           dist_arg.args[1] in _DISTRIBUTION_NAMES
             # Already truncated? Skip
             if !(dist_arg.args[1] == :Truncated)
                 # Wrap: pdf(Truncated(dist, L, U), eval_point)
@@ -235,12 +251,12 @@ end
 
 Topologically sort vital rate expressions by dependency.
 """
-function resolve_dependency_order(compiled_vrs::Dict{String, Any})
+function resolve_dependency_order(compiled_vrs::Dict{String,Any})
     names = collect(keys(compiled_vrs))
     name_set = Set(names)
 
     # Build dependency graph
-    deps = Dict{String, Set{String}}()
+    deps = Dict{String,Set{String}}()
     for name in names
         deps[name] = _find_dependencies(compiled_vrs[name], name_set)
     end
@@ -320,7 +336,7 @@ Find all VR names transitively referenced by the kernel expression.
 This implements dead code elimination — VRs not reachable from the kernel
 expression are excluded, mimicking R's lazy evaluation behavior.
 """
-function _find_reachable_vrs(kernel_expr, vital_rates::Dict{String, Any})
+function _find_reachable_vrs(kernel_expr, vital_rates::Dict{String,Any})
     name_set = Set(keys(vital_rates))
     reachable = Set{String}()
 
@@ -369,10 +385,11 @@ function _dotify_expr(expr::Expr)
         return Expr(:block, map(_dotify_expr, expr.args)...)
     elseif expr.head == :if && length(expr.args) == 3
         # if/else → ifelse.() for broadcasting
-        return Expr(:., :ifelse, Expr(:tuple,
-            _dotify_expr(expr.args[1]),
-            _dotify_expr(expr.args[2]),
-            _dotify_expr(expr.args[3])))
+        return Expr(:., :ifelse,
+                    Expr(:tuple,
+                         _dotify_expr(expr.args[1]),
+                         _dotify_expr(expr.args[2]),
+                         _dotify_expr(expr.args[3])))
     else
         return Expr(expr.head, map(_dotify_expr, expr.args)...)
     end
@@ -387,13 +404,13 @@ Internal: build the shared function body (parameter assignments + VR chain + ker
 from a kernel formula. This is the common work shared by scalar and vectorized compilation.
 """
 function _build_kernel_body(kernel_formula_rhs::AbstractString,
-                            vital_rates::Dict{String, Any},
+                            vital_rates::Dict{String,Any},
                             state_vars::Vector{String},
-                            params::Dict{String, Float64})
+                            params::Dict{String,Float64})
     kernel_expr = translate_rexpr(parse_rexpr(kernel_formula_rhs), state_vars)
 
     reachable = _find_reachable_vrs(kernel_expr, vital_rates)
-    reachable_vrs = Dict{String, Any}(k => v for (k, v) in vital_rates if k in reachable)
+    reachable_vrs = Dict{String,Any}(k => v for (k, v) in vital_rates if k in reachable)
     order = resolve_dependency_order(reachable_vrs)
 
     body_exprs = Expr[]
@@ -419,9 +436,9 @@ Compile a kernel expression and its vital rate chain into a scalar function
 `(z_new, z, h) -> kernel_value`.
 """
 function build_kernel_function(kernel_formula_rhs::AbstractString,
-                               vital_rates::Dict{String, Any},
+                               vital_rates::Dict{String,Any},
                                state_vars::Vector{String},
-                               params::Dict{String, Float64})
+                               params::Dict{String,Float64})
     func_body = _build_kernel_body(kernel_formula_rhs, vital_rates, state_vars, params)
     func_expr = :((z_new, z, h) -> $func_body)
 
@@ -440,9 +457,9 @@ Compile a broadcasted kernel function `(z_new_col, z_row, h) -> Matrix{Float64}`
 Returns `nothing` on failure.
 """
 function build_vectorized_kernel_function(kernel_formula_rhs::AbstractString,
-                                          vital_rates::Dict{String, Any},
+                                          vital_rates::Dict{String,Any},
                                           state_vars::Vector{String},
-                                          params::Dict{String, Float64})
+                                          params::Dict{String,Float64})
     func_body = _build_kernel_body(kernel_formula_rhs, vital_rates, state_vars, params)
     dotified_body = _dotify_expr(func_body)
     func_expr = :((z_new, z, h) -> $dotified_body)
@@ -465,9 +482,9 @@ broadcasting) in `build_kernel_matrix`, avoiding Base.eval and JIT overhead enti
 Falls back to compiled evaluation only if interpretation fails.
 """
 function build_kernel_functions(kernel_formula_rhs::AbstractString,
-                                vital_rates::Dict{String, Any},
+                                vital_rates::Dict{String,Any},
                                 state_vars::Vector{String},
-                                params::Dict{String, Float64})
+                                params::Dict{String,Float64})
     func_body = _build_kernel_body(kernel_formula_rhs, vital_rates, state_vars, params)
     return func_body, nothing
 end
@@ -498,9 +515,9 @@ Like `build_kernel_function` but returns a function that also accepts
 a parameter dict: `(z_new, z, h, params) -> kernel_value`.
 """
 function build_kernel_function_with_env(kernel_formula_rhs::AbstractString,
-                                        vital_rates::Dict{String, Any},
+                                        vital_rates::Dict{String,Any},
                                         state_vars::Vector{String},
-                                        base_params::Dict{String, Float64})
+                                        base_params::Dict{String,Float64})
     kernel_expr = translate_rexpr(parse_rexpr(kernel_formula_rhs), state_vars)
     order = resolve_dependency_order(vital_rates)
 
@@ -514,7 +531,8 @@ function build_kernel_function_with_env(kernel_formula_rhs::AbstractString,
 
     # Parameter assignments from the merged params dict (sanitize dots in names)
     all_param_names = collect(keys(base_params))
-    param_assigns = [:($(Symbol(_sanitize_name(pn))) = params[$(pn)]) for pn in all_param_names]
+    param_assigns = [:($(Symbol(_sanitize_name(pn))) = params[$(pn)])
+                     for pn in all_param_names]
 
     func_body = Expr(:block, param_assigns..., body_exprs...)
     func_expr = :((z_new, z, h, params) -> $func_body)
@@ -534,7 +552,8 @@ Discretize a kernel function into an m×m matrix using the midpoint rule.
 For CC kernels, includes the step size h factor.
 For CD/DC/DD kernels, h is not included.
 """
-function build_kernel_matrix(kernel_fn, domain::IPM.ContinuousDomain, family::AbstractString)
+function build_kernel_matrix(kernel_fn, domain::IPM.ContinuousDomain,
+                             family::AbstractString)
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -562,7 +581,8 @@ Build kernel matrix. Evaluation strategy (in order of preference):
 2. Compiled vectorized evaluation (if vectorized_fn is provided)
 3. Compiled scalar evaluation (loop with invokelatest)
 """
-function build_kernel_matrix(kernel_fn, vectorized_fn, domain::IPM.ContinuousDomain, family::AbstractString)
+function build_kernel_matrix(kernel_fn, vectorized_fn, domain::IPM.ContinuousDomain,
+                             family::AbstractString)
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -574,7 +594,7 @@ function build_kernel_matrix(kernel_fn, vectorized_fn, domain::IPM.ContinuousDom
         try
             z_new = reshape(z, :, 1)  # m×1 column (target states)
             z_src = reshape(z, 1, :)  # 1×m row (source states)
-            env = Dict{Symbol, Any}(:z_new => z_new, :z => z_src, :h => h)
+            env = Dict{Symbol,Any}(:z_new => z_new, :z => z_src, :h => h)
             K = _eval_vectorized(kernel_fn, env)
             K = convert(Matrix{Float64}, K)
             if size(K) == (m, m)
@@ -614,7 +634,8 @@ end
 
 Build kernel matrix with dynamic parameters (for stochastic models).
 """
-function build_kernel_matrix(kernel_fn, domain::IPM.ContinuousDomain, family::AbstractString, params::Dict)
+function build_kernel_matrix(kernel_fn, domain::IPM.ContinuousDomain,
+                             family::AbstractString, params::Dict)
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -644,16 +665,16 @@ In ipmr, `sum(r_s)` means: compute r_s at each meshpoint and sum them.
 This is a mesh-level aggregation that must be pre-computed before the kernel
 function is built.
 """
-function precompute_mesh_sums!(compiled_vrs::Dict{String, Any},
-                                state_vars::Vector{String},
-                                params::Dict{String, Float64},
-                                domain::IPM.ContinuousDomain)
+function precompute_mesh_sums!(compiled_vrs::Dict{String,Any},
+                               state_vars::Vector{String},
+                               params::Dict{String,Float64},
+                               domain::IPM.ContinuousDomain)
     z = IPM.meshpoints(domain)
     m = length(z)
     h = IPM.step_size(domain)
 
     # Find all sum(X) calls in the compiled expressions
-    sum_targets = Dict{Symbol, Float64}()
+    sum_targets = Dict{Symbol,Float64}()
 
     for (name, expr) in compiled_vrs
         _find_sum_calls!(sum_targets, expr, compiled_vrs, state_vars, params, z, h, m)
@@ -669,18 +690,19 @@ function precompute_mesh_sums!(compiled_vrs::Dict{String, Any},
     end
 end
 
-function _find_sum_calls!(sum_targets::Dict{Symbol, Float64}, expr::Expr,
-                           compiled_vrs::Dict{String, Any},
-                           state_vars::Vector{String},
-                           params::Dict{String, Float64},
-                           z::Vector{Float64}, h::Float64, m::Int)
+function _find_sum_calls!(sum_targets::Dict{Symbol,Float64}, expr::Expr,
+                          compiled_vrs::Dict{String,Any},
+                          state_vars::Vector{String},
+                          params::Dict{String,Float64},
+                          z::Vector{Float64}, h::Float64, m::Int)
     if expr.head == :call && expr.args[1] == :sum && length(expr.args) == 2
         target = expr.args[2]
         if target isa Symbol && haskey(compiled_vrs, String(target))
             # Pre-compute sum of this VR over the mesh
             vr_name = String(target)
             if !haskey(sum_targets, target)
-                sum_val = _compute_mesh_sum(vr_name, compiled_vrs, state_vars, params, z, h, m)
+                sum_val = _compute_mesh_sum(vr_name, compiled_vrs, state_vars, params, z, h,
+                                            m)
                 sum_targets[target] = sum_val
             end
         elseif target isa Symbol && (target == :z || target == :z_new)
@@ -697,15 +719,15 @@ function _find_sum_calls!(sum_targets::Dict{Symbol, Float64}, expr::Expr,
     end
 end
 
-function _find_sum_calls!(::Dict{Symbol, Float64}, ::Any, args...)
+function _find_sum_calls!(::Dict{Symbol,Float64}, ::Any, args...)
     # Non-Expr nodes: nothing to find
 end
 
-function _compute_mesh_sum(vr_name::String, compiled_vrs::Dict{String, Any},
-                            state_vars::Vector{String}, params::Dict{String, Float64},
-                            z::Vector{Float64}, h::Float64, m::Int)
+function _compute_mesh_sum(vr_name::String, compiled_vrs::Dict{String,Any},
+                           state_vars::Vector{String}, params::Dict{String,Float64},
+                           z::Vector{Float64}, h::Float64, m::Int)
     # Build a function that computes just this VR and its dependencies
-    deps_vrs = Dict{String, Any}(vr_name => compiled_vrs[vr_name])
+    deps_vrs = Dict{String,Any}(vr_name => compiled_vrs[vr_name])
     # Include dependencies
     order = resolve_dependency_order(compiled_vrs)
     for dep_name in order
@@ -727,7 +749,7 @@ function _compute_mesh_sum(vr_name::String, compiled_vrs::Dict{String, Any},
 end
 
 """Check if an expression transitively references a VR name"""
-function _expr_references_vr(expr, target_name::String, compiled_vrs::Dict{String, Any})
+function _expr_references_vr(expr, target_name::String, compiled_vrs::Dict{String,Any})
     if _expr_references(expr, Symbol(target_name))
         return true
     end
@@ -742,7 +764,7 @@ function _expr_references_vr(expr, target_name::String, compiled_vrs::Dict{Strin
     return false
 end
 
-function _replace_sum_calls(expr::Expr, sum_targets::Dict{Symbol, Float64})
+function _replace_sum_calls(expr::Expr, sum_targets::Dict{Symbol,Float64})
     if expr.head == :call && expr.args[1] == :sum && length(expr.args) == 2
         target = expr.args[2]
         if target isa Symbol && haskey(sum_targets, target)
@@ -757,7 +779,7 @@ function _replace_sum_calls(expr::Expr, sum_targets::Dict{Symbol, Float64})
     return Expr(expr.head, new_args...)
 end
 
-function _replace_sum_calls(x, sum_targets::Dict{Symbol, Float64})
+function _replace_sum_calls(x, sum_targets::Dict{Symbol,Float64})
     return x
 end
 
@@ -778,10 +800,10 @@ This function detects `_r_max()`/`_r_min()` calls (translated from R's
 `max()`/`min()`), evaluates them as mesh-level reductions when their arguments
 are state-dependent, and replaces them with pre-computed constants.
 """
-function precompute_r_reductions!(compiled_vrs::Dict{String, Any},
-                                   state_vars::Vector{String},
-                                   params::Dict{String, Float64},
-                                   domain::IPM.ContinuousDomain)
+function precompute_r_reductions!(compiled_vrs::Dict{String,Any},
+                                  state_vars::Vector{String},
+                                  params::Dict{String,Float64},
+                                  domain::IPM.ContinuousDomain)
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -799,7 +821,8 @@ function _replace_r_reduction(expr::Expr, compiled_vrs, state_vars, params, z, h
         # First, recursively process arguments
         processed_args = Any[fn]
         for arg in expr.args[2:end]
-            push!(processed_args, _replace_r_reduction(arg, compiled_vrs, state_vars, params, z, h, m))
+            push!(processed_args,
+                  _replace_r_reduction(arg, compiled_vrs, state_vars, params, z, h, m))
         end
         processed_expr = Expr(:call, processed_args...)
 
@@ -810,7 +833,7 @@ function _replace_r_reduction(expr::Expr, compiled_vrs, state_vars, params, z, h
             eval_expr = Expr(:call, julia_fn, processed_args[2:end]...)
             reduction = fn == :_r_max ? maximum : minimum
             return _eval_reduction_over_mesh(eval_expr, compiled_vrs, state_vars,
-                                              params, z, h, m, reduction)
+                                             params, z, h, m, reduction)
         else
             # Not state-dependent: just use regular max/min
             julia_fn = fn == :_r_max ? :max : :min
@@ -821,7 +844,8 @@ function _replace_r_reduction(expr::Expr, compiled_vrs, state_vars, params, z, h
     # Recurse into sub-expressions
     new_args = Any[]
     for arg in expr.args
-        push!(new_args, _replace_r_reduction(arg, compiled_vrs, state_vars, params, z, h, m))
+        push!(new_args,
+              _replace_r_reduction(arg, compiled_vrs, state_vars, params, z, h, m))
     end
     return Expr(expr.head, new_args...)
 end
@@ -831,11 +855,11 @@ function _replace_r_reduction(x, compiled_vrs, state_vars, params, z, h, m)
 end
 
 """Check if an expression depends on state variables (z, z_new) transitively through VRs."""
-function _is_state_dependent(expr, compiled_vrs::Dict{String, Any})
+function _is_state_dependent(expr, compiled_vrs::Dict{String,Any})
     return _is_sd(expr, compiled_vrs, Set{String}())
 end
 
-function _is_sd(expr::Expr, compiled_vrs::Dict{String, Any}, seen::Set{String})
+function _is_sd(expr::Expr, compiled_vrs::Dict{String,Any}, seen::Set{String})
     if _expr_references(expr, :z) || _expr_references(expr, :z_new)
         return true
     end
@@ -851,7 +875,7 @@ function _is_sd(expr::Expr, compiled_vrs::Dict{String, Any}, seen::Set{String})
     return false
 end
 
-function _is_sd(sym::Symbol, compiled_vrs::Dict{String, Any}, seen::Set{String})
+function _is_sd(sym::Symbol, compiled_vrs::Dict{String,Any}, seen::Set{String})
     sym in (:z, :z_new) && return true
     s = String(sym)
     s in seen && return false
@@ -862,16 +886,16 @@ function _is_sd(sym::Symbol, compiled_vrs::Dict{String, Any}, seen::Set{String})
     return false
 end
 
-function _is_sd(::Any, ::Dict{String, Any}, ::Set{String})
+function _is_sd(::Any, ::Dict{String,Any}, ::Set{String})
     return false
 end
 
 """Evaluate an expression over all meshpoints and apply a reduction function."""
 function _eval_reduction_over_mesh(eval_expr, compiled_vrs, state_vars, params,
-                                     z, h, m, reduction_fn)
+                                   z, h, m, reduction_fn)
     # Find reachable VRs
     reachable = _find_reachable_vrs(eval_expr, compiled_vrs)
-    reachable_vrs = Dict{String, Any}(k => v for (k, v) in compiled_vrs if k in reachable)
+    reachable_vrs = Dict{String,Any}(k => v for (k, v) in compiled_vrs if k in reachable)
     order = resolve_dependency_order(reachable_vrs)
 
     body_exprs = Expr[]

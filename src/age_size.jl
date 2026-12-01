@@ -18,11 +18,22 @@ struct AgeStructure
 
     function AgeStructure(max_age::Int)
         max_age > 0 || throw(ArgumentError("max_age must be positive"))
-        new(max_age)
+        return new(max_age)
     end
 end
 
+"""
+    ages(a::AgeStructure)
+
+Return the unit range `1:a.max_age` of age classes in `a`.
+"""
 ages(a::AgeStructure) = 1:a.max_age
+
+"""
+    n_ages(a::AgeStructure)
+
+Return the number of age classes `a.max_age` in `a`.
+"""
 n_ages(a::AgeStructure) = a.max_age
 
 """
@@ -42,7 +53,7 @@ Returns a block matrix where:
 - F kernels in the first row block (all ages produce age-1 offspring)
 """
 function expand_age_kernels(p_func, f_func, age_structure::AgeStructure,
-        domain::ContinuousDomain)
+                            domain::ContinuousDomain)
     n_age = n_ages(age_structure)
     m = n_states(domain)
     total = m * n_age

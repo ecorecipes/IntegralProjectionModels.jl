@@ -13,8 +13,8 @@
         kern2 = PKernel(s2, g, domain) + FKernel(f, domain)
 
         prob = IPMProblem(StochasticKernelResampled(),
-            [kern1, kern2], domain, n0, (0, 50))
-        sol = solve(prob; kernel_seq = rand(1:2, 50))
+                          [kern1, kern2], domain, n0, (0, 50))
+        sol = solve(prob; kernel_seq=rand(1:2, 50))
 
         @test sol.retcode == :Success
         @test length(sol.u) == 51
@@ -23,9 +23,9 @@
 
         # CRN / reproducibility via rng kwarg
         using Random
-        sol_r1 = solve(prob; rng = MersenneTwister(42))
-        sol_r2 = solve(prob; rng = MersenneTwister(42))
-        sol_r3 = solve(prob; rng = MersenneTwister(43))
+        sol_r1 = solve(prob; rng=MersenneTwister(42))
+        sol_r2 = solve(prob; rng=MersenneTwister(42))
+        sol_r3 = solve(prob; rng=MersenneTwister(43))
         @test sol_r1.u == sol_r2.u
         @test sol_r1.lambdas == sol_r2.lambdas
         @test sol_r1.u != sol_r3.u
@@ -34,9 +34,10 @@
     @testset "Kernel-resampled stochasticity with raw matrices" begin
         K1 = [0.8 0.1; 0.2 0.7]
         K2 = [0.6 0.0; 0.1 0.9]
-        prob = IPMProblem(StochasticKernelResampled(), [K1, K2], ContinuousDomain(0.0, 1.0, 2),
-            [0.4, 0.6], (0, 4))
-        sol = solve(prob; kernel_seq = [1, 2, 1, 2])
+        prob = IPMProblem(StochasticKernelResampled(), [K1, K2],
+                          ContinuousDomain(0.0, 1.0, 2),
+                          [0.4, 0.6], (0, 4))
+        sol = solve(prob; kernel_seq=[1, 2, 1, 2])
 
         @test sol.retcode == :Success
         @test sol.kernel_matrices == [K1, K2, K1, K2]
@@ -54,12 +55,12 @@
 
         # Environment sampler: returns parameter NamedTuple each step
         function env_sampler(t)
-            (s_int = 2.0 + 0.5 * randn(), s_slope = 0.25 + 0.05 * randn())
+            (s_int=2.0 + 0.5 * randn(), s_slope=0.25 + 0.05 * randn())
         end
 
         prob = IPMProblem(StochasticParameterResampled(),
-            build_kernel, domain, n0, (0, 50);
-            env_state = env_sampler)
+                          build_kernel, domain, n0, (0, 50);
+                          env_state=env_sampler)
         sol = solve(prob)
 
         @test sol.retcode == :Success
@@ -67,7 +68,7 @@
         @test length(sol.lambdas) == 50
 
         # Stochastic growth rate
-        λ_s = stochastic_growth_rate(sol; burn_in = 10)
+        λ_s = stochastic_growth_rate(sol; burn_in=10)
         @test λ_s > 0
     end
 end

@@ -15,17 +15,17 @@ vr = CustomVitalRate((z, p) -> p.a + p.b * z, (a=1.0, b=0.5))
 vr(2.0)  # calls func(2.0, (a=1.0, b=0.5))
 ```
 """
-struct CustomVitalRate{F, P} <: AbstractVitalRate
+struct CustomVitalRate{F,P} <: AbstractVitalRate
     func::F
     params::P
 end
 
 CustomVitalRate(func) = CustomVitalRate(func, nothing)
 
-function (v::CustomVitalRate{F, Nothing})(args...) where {F}
+function (v::CustomVitalRate{F,Nothing})(args...) where {F}
     return v.func(args...)
 end
 
-function (v::CustomVitalRate{F, P})(args...) where {F, P}
+function (v::CustomVitalRate{F,P})(args...) where {F,P}
     return v.func(args..., v.params)
 end

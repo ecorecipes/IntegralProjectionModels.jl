@@ -44,7 +44,7 @@ function truncated_growth(g::LogNormalGrowth, z_prime, z, domain::ContinuousDoma
 end
 
 function truncated_growth(g, z_prime, z, domain::ContinuousDomain)
-    g(z_prime, z)
+    return g(z_prime, z)
 end
 
 """

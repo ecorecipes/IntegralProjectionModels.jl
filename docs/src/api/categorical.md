@@ -1,12 +1,11 @@
 # Categorical Composition
 
-Category-theoretic tools for composing, stratifying, and coarsening IPM kernels. These enable modular construction of complex models from simpler components.
+Tools for composing, stratifying, and coarsening IPM kernels.
 
 ```@docs
-left_kan_extension
-right_kan_extension
-stratify
-coarsen
 compose_kernels
-compose_from_uwd
 ```
+
+Shared kernel-matrix conversion, stratification, and coarsening verbs re-exported from
+`StructuredPopulationCore`: `left_kan_extension`, `right_kan_extension`, `stratify`,
+`coarsen`, `compose_from_uwd`.

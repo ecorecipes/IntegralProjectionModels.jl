@@ -70,10 +70,10 @@
         total = n_ages(age_struct) * m
 
         p_func(a) = PKernel(LinearSurvival(1.0 + 0.2 * a, 0.1),
-            NormalGrowth(0.5, 0.9, 0.5), domain)
+                            NormalGrowth(0.5, 0.9, 0.5), domain)
         f_func(a) = a > 1 ?
-                     FKernel(FecundityRate(0.01 * a, 0.005, 2.0, 0.5, 1.0), domain) :
-                     CustomKernel((z_prime, z) -> 0.0, domain)
+                    FKernel(FecundityRate(0.01 * a, 0.005, 2.0, 0.5, 1.0), domain) :
+                    CustomKernel((z_prime, z) -> 0.0, domain)
 
         K = expand_age_kernels(p_func, f_func, age_struct, domain)
 
@@ -81,8 +81,8 @@
         # (since expand_age_kernels returns a matrix directly)
         n0 = ones(total) ./ total
         prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
-            CustomKernel((i, j) -> K[i, j], domain), domain, n0, (0, 50);
-            uses_age = true)
+                          CustomKernel((i, j) -> K[i, j], domain), domain, n0, (0, 50);
+                          uses_age=true)
 
         # Direct matrix iteration using the expanded kernel
         u = Vector{Vector{Float64}}(undef, 51)

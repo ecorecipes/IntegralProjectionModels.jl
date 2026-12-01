@@ -24,20 +24,26 @@ end
 _validate_ipm_harvest(::Function) = nothing
 
 function _update_survival(s::LinearSurvival, θ::NamedTuple)
-    int = haskey(θ, :s_int) ? θ.s_int : (haskey(θ, :survival_intercept) ? θ.survival_intercept : s.intercept)
-    slp = haskey(θ, :s_slope) ? θ.s_slope : (haskey(θ, :survival_slope) ? θ.survival_slope : s.slope)
+    int = haskey(θ, :s_int) ? θ.s_int :
+          (haskey(θ, :survival_intercept) ? θ.survival_intercept : s.intercept)
+    slp = haskey(θ, :s_slope) ? θ.s_slope :
+          (haskey(θ, :survival_slope) ? θ.survival_slope : s.slope)
     return LinearSurvival(int, slp)
 end
 
 function _update_survival(s::QuadraticSurvival, θ::NamedTuple)
-    int = haskey(θ, :s_int) ? θ.s_int : (haskey(θ, :survival_intercept) ? θ.survival_intercept : s.intercept)
-    slp = haskey(θ, :s_slope) ? θ.s_slope : (haskey(θ, :survival_slope) ? θ.survival_slope : s.slope)
-    qd  = haskey(θ, :s_quad) ? θ.s_quad : (haskey(θ, :survival_quadratic) ? θ.survival_quadratic : s.quadratic)
+    int = haskey(θ, :s_int) ? θ.s_int :
+          (haskey(θ, :survival_intercept) ? θ.survival_intercept : s.intercept)
+    slp = haskey(θ, :s_slope) ? θ.s_slope :
+          (haskey(θ, :survival_slope) ? θ.survival_slope : s.slope)
+    qd = haskey(θ, :s_quad) ? θ.s_quad :
+         (haskey(θ, :survival_quadratic) ? θ.survival_quadratic : s.quadratic)
     return QuadraticSurvival(int, slp, qd)
 end
 
 function _update_survival(s::ConstantSurvival, θ::NamedTuple)
-    pr = haskey(θ, :s_prob) ? θ.s_prob : (haskey(θ, :survival_prob) ? θ.survival_prob : s.prob)
+    pr = haskey(θ, :s_prob) ? θ.s_prob :
+         (haskey(θ, :survival_prob) ? θ.survival_prob : s.prob)
     return ConstantSurvival(pr)
 end
 
@@ -56,27 +62,35 @@ function _scale_survival(s, h_fn::Function)
 end
 
 function _update_growth(g::NormalGrowth, θ::NamedTuple)
-    int = haskey(θ, :g_int) ? θ.g_int : (haskey(θ, :growth_intercept) ? θ.growth_intercept : g.intercept)
-    slp = haskey(θ, :g_slope) ? θ.g_slope : (haskey(θ, :growth_slope) ? θ.growth_slope : g.slope)
-    sig = haskey(θ, :g_sigma) ? θ.g_sigma : (haskey(θ, :growth_sigma) ? θ.growth_sigma : g.sigma)
+    int = haskey(θ, :g_int) ? θ.g_int :
+          (haskey(θ, :growth_intercept) ? θ.growth_intercept : g.intercept)
+    slp = haskey(θ, :g_slope) ? θ.g_slope :
+          (haskey(θ, :growth_slope) ? θ.growth_slope : g.slope)
+    sig = haskey(θ, :g_sigma) ? θ.g_sigma :
+          (haskey(θ, :growth_sigma) ? θ.growth_sigma : g.sigma)
     return NormalGrowth(int, slp, sig)
 end
 
 function _update_growth(g::LogNormalGrowth, θ::NamedTuple)
-    int = haskey(θ, :g_int) ? θ.g_int : (haskey(θ, :growth_intercept) ? θ.growth_intercept : g.intercept)
-    slp = haskey(θ, :g_slope) ? θ.g_slope : (haskey(θ, :growth_slope) ? θ.growth_slope : g.slope)
-    sig = haskey(θ, :g_sigma) ? θ.g_sigma : (haskey(θ, :growth_sigma) ? θ.growth_sigma : g.sigma)
+    int = haskey(θ, :g_int) ? θ.g_int :
+          (haskey(θ, :growth_intercept) ? θ.growth_intercept : g.intercept)
+    slp = haskey(θ, :g_slope) ? θ.g_slope :
+          (haskey(θ, :growth_slope) ? θ.growth_slope : g.slope)
+    sig = haskey(θ, :g_sigma) ? θ.g_sigma :
+          (haskey(θ, :growth_sigma) ? θ.growth_sigma : g.sigma)
     return LogNormalGrowth(int, slp, sig)
 end
 
 _update_growth(g, ::NamedTuple) = g
 
 function _update_fecundity(f::FecundityRate, θ::NamedTuple)
-    int = haskey(θ, :f_int) ? θ.f_int : (haskey(θ, :fecundity_intercept) ? θ.fecundity_intercept : f.intercept)
-    slp = haskey(θ, :f_slope) ? θ.f_slope : (haskey(θ, :fecundity_slope) ? θ.fecundity_slope : f.slope)
-    rm  = haskey(θ, :recruit_mean) ? θ.recruit_mean : f.recruit_mean
-    rs  = haskey(θ, :recruit_sd) ? θ.recruit_sd : f.recruit_sd
-    ep  = haskey(θ, :establishment_prob) ? θ.establishment_prob : f.establishment_prob
+    int = haskey(θ, :f_int) ? θ.f_int :
+          (haskey(θ, :fecundity_intercept) ? θ.fecundity_intercept : f.intercept)
+    slp = haskey(θ, :f_slope) ? θ.f_slope :
+          (haskey(θ, :fecundity_slope) ? θ.fecundity_slope : f.slope)
+    rm = haskey(θ, :recruit_mean) ? θ.recruit_mean : f.recruit_mean
+    rs = haskey(θ, :recruit_sd) ? θ.recruit_sd : f.recruit_sd
+    ep = haskey(θ, :establishment_prob) ? θ.establishment_prob : f.establishment_prob
     return FecundityRate(int, slp, rm, rs, ep)
 end
 
@@ -84,7 +98,8 @@ function _update_fecundity(f::LogisticFecundityRate, θ::NamedTuple)
     ri = haskey(θ, :repr_int) ? θ.repr_int : f.repr_int
     rs = haskey(θ, :repr_slope) ? θ.repr_slope : f.repr_slope
     si = haskey(θ, :seed_int) ? θ.seed_int : (haskey(θ, :f_int) ? θ.f_int : f.seed_int)
-    ss = haskey(θ, :seed_slope) ? θ.seed_slope : (haskey(θ, :f_slope) ? θ.f_slope : f.seed_slope)
+    ss = haskey(θ, :seed_slope) ? θ.seed_slope :
+         (haskey(θ, :f_slope) ? θ.f_slope : f.seed_slope)
     rm = haskey(θ, :recruit_mean) ? θ.recruit_mean : f.recruit_mean
     rd = haskey(θ, :recruit_sd) ? θ.recruit_sd : f.recruit_sd
     return LogisticFecundityRate(ri, rs, si, ss, rm, rd)
@@ -98,7 +113,7 @@ end
 
 _update_fecundity(f, ::NamedTuple) = f
 
-struct _ScaledFecundity{F, S} <: AbstractFecundityRate
+struct _ScaledFecundity{F,S} <: AbstractFecundityRate
     base::F
     scale_fn::S
 end
@@ -145,13 +160,13 @@ function _apply_ipm_kernel_mod(k::PKernel, mod::NamedTuple)
             elseif h isa Function
                 s = _scale_survival(s, h)
             elseif h isa AbstractVector
-                M = materialize(PKernel(s, g, k.domain; eviction = k.eviction))
+                M = materialize(PKernel(s, g, k.domain; eviction=k.eviction))
                 return MatrixKernel(M * Diagonal(1.0 .- Float64.(h)))
             end
         end
     end
 
-    return PKernel(s, g, k.domain; eviction = k.eviction)
+    return PKernel(s, g, k.domain; eviction=k.eviction)
 end
 
 function _apply_ipm_kernel_mod(k::FKernel, mod::NamedTuple)
@@ -172,13 +187,13 @@ function _apply_ipm_kernel_mod(k::FKernel, mod::NamedTuple)
             elseif h isa Function
                 f = _scale_fecundity(f, h)
             elseif h isa AbstractVector
-                M = materialize(FKernel(f, k.domain; eviction = k.eviction))
+                M = materialize(FKernel(f, k.domain; eviction=k.eviction))
                 return MatrixKernel(M * Diagonal(1.0 .- Float64.(h)))
             end
         end
     end
 
-    return FKernel(f, k.domain; eviction = k.eviction)
+    return FKernel(f, k.domain; eviction=k.eviction)
 end
 
 function _apply_ipm_kernel_mod(k::ComposedKernel, mod::NamedTuple)
@@ -235,15 +250,16 @@ function _apply_ipm_kernel_mod(k::CustomKernel, mod::NamedTuple)
             elseif h isa Function
                 orig = k.func
                 c = factor
-                return CustomKernel((zp, z) -> c * max(0.0, 1.0 - Float64(h(z))) * orig(zp, z),
-                                    k.domain; family = k.family, eviction = k.eviction)
+                return CustomKernel((zp, z) -> c * max(0.0, 1.0 - Float64(h(z))) *
+                                               orig(zp, z),
+                                    k.domain; family=k.family, eviction=k.eviction)
             end
         end
     end
     factor == 1.0 && return k
     orig = k.func
     return CustomKernel((zp, z) -> factor * orig(zp, z),
-                        k.domain; family = k.family, eviction = k.eviction)
+                        k.domain; family=k.family, eviction=k.eviction)
 end
 
 function _apply_ipm_kernel_mod(f::Function, mod::NamedTuple)
@@ -269,21 +285,23 @@ function _merge_ipm_params(old_p, new_nt::NamedTuple)
     end
 end
 
-const _IPM_KERNEL_MOD_KEYS = (
-    :s_int, :s_slope, :s_quad, :s_prob,
-    :survival_intercept, :survival_slope, :survival_quadratic, :survival_prob,
-    :survival_scale, :survival_multiplier,
-    :g_int, :g_slope, :g_sigma,
-    :growth_intercept, :growth_slope, :growth_sigma,
-    :f_int, :f_slope, :repr_int, :repr_slope, :seed_int, :seed_slope,
-    :fecundity_intercept, :fecundity_slope, :recruit_mean, :recruit_sd, :establishment_prob,
-    :fecundity_scale, :fecundity_multiplier,
-    :kernel_scale, :scale,
-    :harvest, :harvest_fraction, :cull, :cull_fraction,
-)
+const _IPM_KERNEL_MOD_KEYS = (:s_int, :s_slope, :s_quad, :s_prob,
+                              :survival_intercept, :survival_slope, :survival_quadratic,
+                              :survival_prob,
+                              :survival_scale, :survival_multiplier,
+                              :g_int, :g_slope, :g_sigma,
+                              :growth_intercept, :growth_slope, :growth_sigma,
+                              :f_int, :f_slope, :repr_int, :repr_slope, :seed_int,
+                              :seed_slope,
+                              :fecundity_intercept, :fecundity_slope, :recruit_mean,
+                              :recruit_sd, :establishment_prob,
+                              :fecundity_scale, :fecundity_multiplier,
+                              :kernel_scale, :scale,
+                              :harvest, :harvest_fraction, :cull, :cull_fraction)
 
 function _apply_ipm_supplementation(n0::AbstractVector, domain, supp::Real)
-    supp >= 0 || throw(ArgumentError("supplementation amount must be nonnegative, got $supp"))
+    supp >= 0 ||
+        throw(ArgumentError("supplementation amount must be nonnegative, got $supp"))
     out = Float64.(n0)
     out .+= Float64(supp) / length(out)
     return out
@@ -292,13 +310,16 @@ end
 function _apply_ipm_supplementation(n0::AbstractVector, domain, supp::AbstractVector)
     length(supp) == length(n0) ||
         throw(DimensionMismatch("supplementation vector length ($(length(supp))) must match n0 length ($(length(n0)))"))
-    all(x -> x >= 0, supp) || throw(ArgumentError("supplementation amounts must be nonnegative"))
+    all(x -> x >= 0, supp) ||
+        throw(ArgumentError("supplementation amounts must be nonnegative"))
     return Float64.(n0) .+ Float64.(supp)
 end
 
-function _apply_ipm_supplementation(n0::AbstractVector, domain::ContinuousDomain, supp::NamedTuple)
+function _apply_ipm_supplementation(n0::AbstractVector, domain::ContinuousDomain,
+                                    supp::NamedTuple)
     amount = Float64(supp.amount)
-    amount >= 0 || throw(ArgumentError("supplementation amount must be nonnegative, got $amount"))
+    amount >= 0 ||
+        throw(ArgumentError("supplementation amount must be nonnegative, got $amount"))
     z = meshpoints(domain)
     w = pdf.(Normal(Float64(supp.mean), Float64(supp.sd)), z)
     s = sum(w)
@@ -313,11 +334,11 @@ end
 EcologicalInterfaces.with_parameters(prob::IPMProblem, ::Nothing) = prob
 
 function EcologicalInterfaces.with_parameters(prob::IPMProblem, k::AbstractIPMKernel)
-    return remake(prob; kernel = k)
+    return remake(prob; kernel=k)
 end
 
 function EcologicalInterfaces.with_parameters(prob::IPMProblem, K::AbstractMatrix)
-    return remake(prob; kernel = MatrixKernel(Matrix{Float64}(K)))
+    return remake(prob; kernel=MatrixKernel(Matrix{Float64}(K)))
 end
 
 function EcologicalInterfaces.with_parameters(prob::IPMProblem, θ::NamedTuple)
@@ -349,7 +370,7 @@ function EcologicalInterfaces.with_parameters(prob::IPMProblem, θ::NamedTuple)
         p = _merge_ipm_params(p, extra_nt)
     end
 
-    return remake(prob; kernel = kern, n0 = n0, tspan = tspan, p = p)
+    return remake(prob; kernel=kern, n0=n0, tspan=tspan, p=p)
 end
 
 # ------------------------------------------------------------------------------
@@ -357,16 +378,19 @@ end
 # ------------------------------------------------------------------------------
 
 EcologicalInterfaces.apply_action(prob::IPMProblem, ::Nothing) = prob
-EcologicalInterfaces.apply_action(prob::IPMProblem, ::EcologicalInterfaces.NoIntervention) = prob
+function EcologicalInterfaces.apply_action(prob::IPMProblem,
+                                           ::EcologicalInterfaces.NoIntervention)
+    return prob
+end
 
 function EcologicalInterfaces.apply_action(prob::IPMProblem, f::Function)
     res = f(prob)
     if res isa IPMProblem
         return res
     elseif res isa AbstractIPMKernel
-        return remake(prob; kernel = res)
+        return remake(prob; kernel=res)
     elseif res isa AbstractMatrix
-        return remake(prob; kernel = MatrixKernel(Matrix{Float64}(res)))
+        return remake(prob; kernel=MatrixKernel(Matrix{Float64}(res)))
     else
         throw(ArgumentError("action function must return an IPMProblem, AbstractIPMKernel, or AbstractMatrix; got $(typeof(res))"))
     end
@@ -402,7 +426,8 @@ function EcologicalInterfaces.apply_action(prob::IPMProblem, action::NamedTuple)
         p_act = action.p
         p = p_act isa NamedTuple ? _merge_ipm_params(p, p_act) : p_act
     else
-        handled = (_IPM_KERNEL_MOD_KEYS..., :kernel, :supplementation, :supplement, :release, :n0, :p)
+        handled = (_IPM_KERNEL_MOD_KEYS..., :kernel, :supplementation, :supplement,
+                   :release, :n0, :p)
         extra_keys = Tuple(k for k in keys(action) if !(k in handled))
         if !isempty(extra_keys)
             extra_nt = NamedTuple{extra_keys}(Tuple(getfield(action, k) for k in extra_keys))
@@ -410,7 +435,7 @@ function EcologicalInterfaces.apply_action(prob::IPMProblem, action::NamedTuple)
         end
     end
 
-    return remake(prob; kernel = kern, n0 = n0, p = p)
+    return remake(prob; kernel=kern, n0=n0, p=p)
 end
 
 # ------------------------------------------------------------------------------
@@ -418,10 +443,10 @@ end
 # ------------------------------------------------------------------------------
 
 function EcologicalInterfaces.simulate(prob::IPMProblem;
-                                       rng::AbstractRNG = Random.default_rng(),
-                                       alg = DirectIteration(),
+                                       rng::AbstractRNG=Random.default_rng(),
+                                       alg=DirectIteration(),
                                        kwargs...)
-    return CommonSolve.solve(prob, alg; rng = rng, kwargs...)
+    return CommonSolve.solve(prob, alg; rng=rng, kwargs...)
 end
 
 # ------------------------------------------------------------------------------
@@ -434,6 +459,12 @@ function _ipm_mean_size(u_end::AbstractVector, domain)
         z = meshpoints(domain)
         if length(z) == length(u_end)
             return s > 0.0 ? Float64(dot(z, u_end)) / s : Float64(mean(z))
+        end
+    elseif domain isa ProductDomain
+        pts = meshpoints(domain)
+        if length(pts) == length(u_end)
+            x1 = [pt[1] for pt in pts]
+            return s > 0.0 ? Float64(dot(x1, u_end)) / s : Float64(mean(x1))
         end
     end
     n = length(u_end)
@@ -465,15 +496,14 @@ function _ipm_outcome(sol::IPMSolution, domain, threshold::Float64)
     q_extinct = any(n -> n < threshold, totals) ? 1.0 : 0.0
 
     return (;
-        final_abundance = final_n,
-        total_abundance = total_n,
-        total_density = final_n,
-        min_abundance = min_n,
-        mean_size = ms,
-        lambda = lam,
-        growth_rate = realized_gr,
-        quasi_extinct = q_extinct,
-    )
+            final_abundance=final_n,
+            total_abundance=total_n,
+            total_density=final_n,
+            min_abundance=min_n,
+            mean_size=ms,
+            lambda=lam,
+            growth_rate=realized_gr,
+            quasi_extinct=q_extinct,)
 end
 
 function EcologicalInterfaces.outcome(sol::IPMSolution)
@@ -489,4 +519,135 @@ function EcologicalInterfaces.outcome(prob::IPMProblem, sol::IPMSolution)
         1.0
     end
     return _ipm_outcome(sol, prob.domain, threshold)
+end
+
+# ------------------------------------------------------------------------------
+# EcologicalInterfaces.evaluate_resilience
+# ------------------------------------------------------------------------------
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.AsymptoticResilience,
+                                                  m::Union{IPMProblem,PeriodicIPM})
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(m))
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.AsymptoticResilience,
+                                                  k::Union{AbstractIPMKernel,MegaKernel})
+    return EcologicalInterfaces.evaluate_resilience(def, _ipm_projection_op(k))
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientReactivity,
+                                                  prob::IPMProblem)
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(prob))
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientReactivity,
+                                                  k::Union{AbstractIPMKernel,MegaKernel})
+    return EcologicalInterfaces.evaluate_resilience(def, _ipm_projection_op(k))
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientAttenuation,
+                                                  prob::IPMProblem;
+                                                  kwargs...)
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(prob); kwargs...)
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientAttenuation,
+                                                  k::Union{AbstractIPMKernel,MegaKernel};
+                                                  kwargs...)
+    return EcologicalInterfaces.evaluate_resilience(def, _ipm_projection_op(k); kwargs...)
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientInertia,
+                                                  prob::IPMProblem;
+                                                  x0::Union{AbstractVector,Nothing}=nothing)
+    v0 = def.mode == :case && x0 === nothing ? prob.n0 : x0
+    return EcologicalInterfaces.evaluate_resilience(def, linearise(prob); x0=v0)
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.TransientInertia,
+                                                  k::Union{AbstractIPMKernel,MegaKernel};
+                                                  x0::Union{AbstractVector,Nothing}=nothing)
+    return EcologicalInterfaces.evaluate_resilience(def, _ipm_projection_op(k); x0=x0)
+end
+
+function EcologicalInterfaces.evaluate_resilience(def::EcologicalInterfaces.PersistenceResilience,
+                                                  prob::IPMProblem;
+                                                  n_reps::Int=100,
+                                                  initial_state::Union{Int,Nothing}=nothing,
+                                                  rng::AbstractRNG=Random.default_rng())
+    horizon_steps = max(1, round(Int, def.horizon))
+    run_prob = remake(prob; tspan=(prob.tspan[1], prob.tspan[1] + horizon_steps))
+    qe = quasi_extinction(run_prob; threshold=def.threshold, n_reps=n_reps,
+                          initial_state=initial_state, rng=rng)
+    return EcologicalInterfaces.ResilienceEstimate(1.0 - qe.prob_extinct,
+                                                   def,
+                                                   :persistence_probability;
+                                                   horizon=Float64(horizon_steps),
+                                                   metadata=(;
+                                                             prob_extinct=qe.prob_extinct,
+                                                             mean_time_to_extinction=qe.mean_time_to_extinction,
+                                                             threshold=def.threshold,
+                                                             n_reps=n_reps,))
+end
+
+# ------------------------------------------------------------------------------
+# EcologicalInterfaces.effective_size
+# ------------------------------------------------------------------------------
+
+function EcologicalInterfaces.effective_size(def::EcologicalInterfaces.ProportionalEffectiveSize,
+                                             k::Union{AbstractIPMKernel,MegaKernel};
+                                             N::Real,
+                                             scope::Symbol=:local,
+                                             ploidy::Int=2)
+    return _demographic_effective_size(def, N; scope=scope, ploidy=ploidy)
+end
+
+function EcologicalInterfaces.effective_size(def::EcologicalInterfaces.ProportionalEffectiveSize,
+                                             prob::IPMProblem;
+                                             N::Real=sum(prob.n0),
+                                             scope::Symbol=:local,
+                                             ploidy::Int=2)
+    return _demographic_effective_size(def, N; scope=scope, ploidy=ploidy)
+end
+
+function EcologicalInterfaces.effective_size(def::Union{EcologicalInterfaces.VarianceEffectiveSize,
+                                                        EcologicalInterfaces.InbreedingEffectiveSize,
+                                                        EcologicalInterfaces.EigenvalueEffectiveSize},
+                                             P::Union{AbstractIPMKernel,MegaKernel},
+                                             F::Union{AbstractIPMKernel,MegaKernel};
+                                             N::Real,
+                                             repro_variance_ratio::Real=1.0,
+                                             scope::Symbol=:local,
+                                             ploidy::Int=2)
+    return _demographic_effective_size(def, _ipm_matrix(P), _ipm_matrix(F), N;
+                                       repro_variance_ratio=repro_variance_ratio,
+                                       scope=scope, ploidy=ploidy)
+end
+
+function EcologicalInterfaces.effective_size(def::Union{EcologicalInterfaces.VarianceEffectiveSize,
+                                                        EcologicalInterfaces.InbreedingEffectiveSize,
+                                                        EcologicalInterfaces.EigenvalueEffectiveSize},
+                                             k::ComposedKernel;
+                                             N::Real,
+                                             repro_variance_ratio::Real=1.0,
+                                             scope::Symbol=:local,
+                                             ploidy::Int=2)
+    P, F = _survival_fecundity_matrices(k)
+    return _demographic_effective_size(def, P, F, N;
+                                       repro_variance_ratio=repro_variance_ratio,
+                                       scope=scope, ploidy=ploidy)
+end
+
+function EcologicalInterfaces.effective_size(def::Union{EcologicalInterfaces.VarianceEffectiveSize,
+                                                        EcologicalInterfaces.InbreedingEffectiveSize,
+                                                        EcologicalInterfaces.EigenvalueEffectiveSize},
+                                             prob::IPMProblem;
+                                             N::Real=sum(prob.n0),
+                                             repro_variance_ratio::Real=1.0,
+                                             scope::Symbol=:local,
+                                             ploidy::Int=2)
+    P, F = _survival_fecundity_matrices(prob.kernel)
+    return _demographic_effective_size(def, P, F, N;
+                                       repro_variance_ratio=repro_variance_ratio,
+                                       scope=scope, ploidy=ploidy)
 end

@@ -39,7 +39,7 @@ the composition rule sums their contributions.
 # Returns
 - `K::Matrix{Float64}`: the summed, discretised transition matrix
 
-See also: [`compose_from_uwd`](@ref) for the form that takes a Catlab wiring diagram.
+See also: `compose_from_uwd` (from `StructuredPopulationCore`) for the form that takes a Catlab wiring diagram.
 """
 function compose_kernels(sub_kernels, domain::ContinuousDomain)
     z = meshpoints(domain)

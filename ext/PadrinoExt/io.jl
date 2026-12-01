@@ -12,7 +12,7 @@ function _pdb_download(; save::Bool=false, destination=nothing)
         error("'destination' must be specified when save=true")
     end
 
-    tables = Dict{String, Any}()
+    tables = Dict{String,Any}()
 
     for tab_name in PADRINO_TABLES
         url = PADRINO_BASE_URL * tab_name * ".txt"
@@ -51,7 +51,7 @@ function _pdb_load(path::String)
         path = path * "/"
     end
 
-    tables = Dict{String, Any}()
+    tables = Dict{String,Any}()
 
     for tab_name in PADRINO_TABLES
         filepath = path * tab_name * ".txt"
@@ -107,5 +107,5 @@ function _column_types(tab_name::String)
     elseif tab_name == "StateVectors"
         return Dict(:n_bins => Int)
     end
-    return Dict{Symbol, Type}()
+    return Dict{Symbol,Type}()
 end

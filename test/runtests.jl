@@ -26,6 +26,7 @@ using Statistics
     include("test_coupled.jl")
     include("test_resilience.jl")
     include("test_ecological_interfaces.jl")
+    include("test_b5_features.jl")
     if Base.find_package("Turing") !== nothing
         include("test_turing_ext.jl")
     end
