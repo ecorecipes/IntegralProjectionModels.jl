@@ -73,23 +73,23 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#2#3&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -136,30 +136,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa29
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#5#6&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -206,30 +206,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa26
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#17#18&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -276,30 +276,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa25
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#29#30&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -346,30 +346,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa28
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#32#33&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -416,7 +416,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build env sampler for j
 │   exception =
 │    MethodError: no method matching translate_env_function(::InlineStrings.String31, ::Vector{String})
@@ -424,7 +424,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │
 │    Closest candidates are:
 │      translate_env_function(!Matched::String, ::Vector{String})
-│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:435
+│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:536
 │
 └ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/env_state.jl:44
 ┌ Warning: Failed to build env sampler for A_max
@@ -434,7 +434,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │
 │    Closest candidates are:
 │      translate_env_function(!Matched::String, ::Vector{String})
-│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:435
+│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:536
 │
 └ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/env_state.jl:44
 ┌ Warning: Failed to build IPM for aaaa17
@@ -443,23 +443,23 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#35#36&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -506,30 +506,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa30
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#38#39&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -576,30 +576,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa24
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#41#42&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -646,7 +646,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build env sampler for j
 │   exception =
 │    MethodError: no method matching translate_env_function(::InlineStrings.String31, ::Vector{String})
@@ -654,7 +654,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │
 │    Closest candidates are:
 │      translate_env_function(!Matched::String, ::Vector{String})
-│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:435
+│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:536
 │
 └ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/env_state.jl:44
 ┌ Warning: Failed to build env sampler for A_max
@@ -664,7 +664,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │
 │    Closest candidates are:
 │      translate_env_function(!Matched::String, ::Vector{String})
-│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:435
+│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:536
 │
 └ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/env_state.jl:44
 ┌ Warning: Failed to build IPM for aaaa19
@@ -673,23 +673,23 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#47#48&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -736,7 +736,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build env sampler for rain
 │   exception =
 │    MethodError: no method matching translate_env_function(::InlineStrings.String31, ::Vector{String})
@@ -744,7 +744,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │
 │    Closest candidates are:
 │      translate_env_function(!Matched::String, ::Vector{String})
-│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:435
+│       @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/translator.jl:536
 │
 └ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/env_state.jl:44
 ┌ Warning: Failed to build IPM for aaaa31
@@ -753,23 +753,23 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#50#51&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -816,27 +816,27 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa23
 │   exception =
 │    TypeError: in typeassert, expected Float64, got a value of type Vector{Vector{Float64}}
 │    Stacktrace:
 │      [1] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [2] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [3] _build_det_par_sets(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:281
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:305
 │      [4] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:18
 │      [5] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [6] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [7] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [8] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │      [9] top-level scope
 │        @ 10_padrino.md:89
 │     [10] eval(m::Module, e::Any)
@@ -883,30 +883,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [31] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa20
 │   exception =
 │    UndefVarError: `crs_yr` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#68#69&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -953,30 +953,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa18
 │   exception =
 │    UndefVarError: `crs_yr` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#74#75&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -1023,30 +1023,30 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 ┌ Warning: Failed to build IPM for aaaa27
 │   exception =
 │    UndefVarError: `mi_le` not defined in `IntegralProjectionModelsPadrinoExt.PadrinoEvalModule`
 │    Suggestion: check for spelling errors or missing imports.
 │    Stacktrace:
 │      [1] (::IntegralProjectionModelsPadrinoExt.PadrinoEvalModule.var&quot;#77#78&quot;)(z_new::Float64, z::Float64, h::Float64)
-│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:501
+│        @ IntegralProjectionModelsPadrinoExt.PadrinoEvalModule ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:523
 │      [2] build_kernel_matrix(kernel_fn::Function, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:568
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:596
 │      [3] build_kernel_matrix(kernel_fn::Expr, vectorized_fn::Nothing, domain::ContinuousDomain{Float64}, family::InlineStrings.String3)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:629
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/compiler.jl:659
 │      [4] _build_general_det(pm::PadrinoModel, tspan::Tuple{Int64, Int64}, mtype::IntegralProjectionModelsPadrinoExt.ModelTypeInfo)
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:495
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:533
 │      [5] build_ipm(pm::PadrinoModel; tspan::Tuple{Int64, Int64})
 │        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:30
 │      [6] build_ipm
 │        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/PadrinoExt/builder.jl:13 [inlined]
 │      [7] _pdb_make_ipm_from_protos(protos::Dict{String, PadrinoModel}; tspan::Tuple{Int64, Int64})
-│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:341
+│        @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:353
 │      [8] _pdb_make_ipm_from_protos
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:336 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:348 [inlined]
 │      [9] #pdb_make_ipm#69
-│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:80 [inlined]
+│        @ ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:84 [inlined]
 │     [10] top-level scope
 │        @ 10_padrino.md:89
 │     [11] eval(m::Module, e::Any)
@@ -1093,7 +1093,7 @@ println(&quot;Successfully built: &quot;, length(ipms), &quot; / 20&quot;)</code
 │        @ Base ./client.jl:344
 │     [32] _start()
 │        @ Base ./client.jl:577
-└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:344
+└ @ IntegralProjectionModelsPadrinoExt ~/work/IntegralProjectionModels.jl/IntegralProjectionModels.jl/ext/IntegralProjectionModelsPadrinoExt.jl:356
 Successfully built: 6 / 20</code></pre><pre><code class="language-julia hljs"># Compute lambda for each
 results = Dict{String, Float64}()
 for (id, ipm) in ipms
@@ -1123,4 +1123,4 @@ Species: [&quot;Aconitum_noveboracense&quot;, &quot;Lonicera_maackii&quot;]</cod
 mkpath(save_dir)
 pdb_save(pdb, save_dir)
 pdb2 = pdb_load(save_dir)
-rm(save_dir; recursive=true, force=true)</code></pre><h2 id="Notes"><a class="docs-heading-anchor" href="#Notes">Notes</a><a id="Notes-1"></a><a class="docs-heading-anchor-permalink" href="#Notes" title="Permalink"></a></h2><ul><li><strong>Expression parsing</strong>: PADRINO stores vital rates as R expressions. The extension includes a complete R expression parser that translates these to Julia functions.</li><li><strong>Model types</strong>: The extension handles simple deterministic, stochastic kernel-resampled, stochastic parameter-resampled, density-dependent, and general (multi-state) models.</li><li><strong>Performance</strong>: Kernel matrices are computed using the midpoint rule, matching the ipmr R package approach.</li><li><strong>Eviction</strong>: Truncated distribution and discrete extrema eviction corrections are supported.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../09_categorical/">« Categorical Composition of IPMs</a><a class="docs-footer-nextpage" href="../11_evolving_ipm/">Evolving IPMs: Evolutionary Demography »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 1 December 2026 03:32">Tuesday 1 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+rm(save_dir; recursive=true, force=true)</code></pre><h2 id="Notes"><a class="docs-heading-anchor" href="#Notes">Notes</a><a id="Notes-1"></a><a class="docs-heading-anchor-permalink" href="#Notes" title="Permalink"></a></h2><ul><li><strong>Expression parsing</strong>: PADRINO stores vital rates as R expressions. The extension includes a complete R expression parser that translates these to Julia functions.</li><li><strong>Model types</strong>: The extension handles simple deterministic, stochastic kernel-resampled, stochastic parameter-resampled, density-dependent, and general (multi-state) models.</li><li><strong>Performance</strong>: Kernel matrices are computed using the midpoint rule, matching the ipmr R package approach.</li><li><strong>Eviction</strong>: Truncated distribution and discrete extrema eviction corrections are supported.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../09_categorical/">« Categorical Composition of IPMs</a><a class="docs-footer-nextpage" href="../11_evolving_ipm/">Evolving IPMs: Evolutionary Demography »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 2 December 2026 13:43">Wednesday 2 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
