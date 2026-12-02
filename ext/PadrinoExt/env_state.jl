@@ -10,11 +10,11 @@ random parameter values for stochastic parameter-resampled models.
 """
 function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
     env_vars = pm.environmental_variables
-    isempty(env_vars) && return t -> Dict{String,Float64}()
+    isempty(env_vars) && return t -> Dict{String, Float64}()
 
     # Parse each environmental variable specification
-    samplers = Pair{String,Any}[]
-    param_data = Dict{String,Any}()
+    samplers = Pair{String, Any}[]
+    param_data = Dict{String, Any}()
 
     for ev in env_vars
         model_type = ev[:model_type]
@@ -27,7 +27,7 @@ function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
                 try
                     param_data[vr_name] = _parse_env_range(string(env_range))
                 catch e
-                    @warn "Failed to parse env_range for $vr_name" exception=e
+                    @warn "Failed to parse env_range for $vr_name" exception = e
                 end
             end
         end
@@ -41,7 +41,7 @@ function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
                     sampler_fn = _compile_env_sampler(sampler_expr, param_data)
                     push!(samplers, vr_name => sampler_fn)
                 catch e
-                    @warn "Failed to build env sampler for $vr_name" exception=e
+                    @warn "Failed to build env sampler for $vr_name" exception = e
                 end
             end
         end
@@ -49,12 +49,12 @@ function _build_env_sampler(pm::IPM.PadrinoModel, state_vars::Vector{String})
 
     # Return a function that samples all environmental variables
     function env_sampler(t)
-        result = Dict{String,Float64}()
+        result = Dict{String, Float64}()
         for (name, fn) in samplers
             try
                 result[name] = fn(param_data)
             catch e
-                @warn "Failed to sample env variable $name at t=$t" exception=e
+                @warn "Failed to sample env variable $name at t=$t" exception = e
             end
         end
         return result
@@ -83,7 +83,7 @@ function _compile_env_sampler(expr, param_data::Dict)
     try
         return Base.eval(PadrinoEvalModule, func_expr)
     catch e
-        @warn "Failed to compile env sampler" exception=e
+        @warn "Failed to compile env sampler" exception = e
         return (data) -> 0.0
     end
 end
@@ -111,8 +111,12 @@ function _parse_env_range(range_str::String)
         parts = split(range_str, ":")
         if length(parts) == 2
             try
-                return collect(parse(Float64, strip(parts[1])):parse(Float64,
-                                                                     strip(parts[2])))
+                return collect(
+                    parse(Float64, strip(parts[1])):parse(
+                        Float64,
+                        strip(parts[2])
+                    )
+                )
             catch
             end
         end

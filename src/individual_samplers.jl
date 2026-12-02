@@ -33,12 +33,16 @@ function sample_recruit(rng::AbstractRNG, f::FecundityRate, z, domain::Continuou
     return f.recruit_mean + f.recruit_sd * randn(rng)
 end
 
-function sample_recruit(rng::AbstractRNG, f::LogisticFecundityRate, z,
-                        domain::ContinuousDomain)
+function sample_recruit(
+        rng::AbstractRNG, f::LogisticFecundityRate, z,
+        domain::ContinuousDomain
+    )
     return f.recruit_mean + f.recruit_sd * randn(rng)
 end
 
-function sample_recruit(rng::AbstractRNG, r::RecruitmentDistribution, z,
-                        domain::ContinuousDomain)
+function sample_recruit(
+        rng::AbstractRNG, r::RecruitmentDistribution, z,
+        domain::ContinuousDomain
+    )
     return r.mean + r.sd * randn(rng)
 end

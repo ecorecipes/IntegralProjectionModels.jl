@@ -67,7 +67,7 @@
         F = FKernel(fecund, domain)
         K_api = materialize(P + F)
 
-        @test K_api ≈ K_manual atol = 1e-12
+        @test K_api ≈ K_manual atol = 1.0e-12
     end
 
     @testset "Lambda from eigenanalysis" begin
@@ -108,7 +108,7 @@
 
         # Iteration should converge to same lambda
         sol_iter = solve(prob, DirectIteration())
-        @test sol_iter.lambdas[end] ≈ λ atol = 1e-4
+        @test sol_iter.lambdas[end] ≈ λ atol = 1.0e-4
     end
 
     @testset "Using built-in vital rate types" begin

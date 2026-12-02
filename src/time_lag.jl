@@ -15,7 +15,7 @@ An IPM kernel with time-lagged components.
 - `lagged::D`: Dict mapping lag index → kernel applied to n(t-lag)
 - `lag_structure::TimeLagStructure`: Maximum lag specification
 """
-struct LaggedKernel{K,D}
+struct LaggedKernel{K, D}
     immediate::K
     lagged::D
     lag_structure::TimeLagStructure
@@ -28,9 +28,9 @@ Convenience constructor for the common single-lag case.
 
 `n(t+1) = P·n(t) + F·n(t-lag)` where `immediate = P` and `lagged_kernel = F`.
 """
-function LaggedKernel(immediate, lagged_kernel; lag::Int=1)
+function LaggedKernel(immediate, lagged_kernel; lag::Int = 1)
     lag > 0 || throw(ArgumentError("lag must be positive"))
-    lagged = Dict{Int,typeof(lagged_kernel)}(lag => lagged_kernel)
+    lagged = Dict{Int, typeof(lagged_kernel)}(lag => lagged_kernel)
     return LaggedKernel(immediate, lagged, TimeLagStructure(lag))
 end
 
@@ -54,8 +54,8 @@ function materialize(lk::LaggedKernel)
 
     # Materialize the immediate kernel to determine m
     K0 = materialize(lk.immediate)
-    m = size(K0, 1)
-    T = eltype(K0)
+    m = size(K0, 1)::Int
+    T = eltype(K0)::Type
 
     # Build lag kernel vector [K_0, K_1, ..., K_L]
     lag_kernels = Vector{Matrix{T}}(undef, L + 1)
@@ -68,7 +68,7 @@ function materialize(lk::LaggedKernel)
         end
     end
 
-    return expand_lag_matrix(lag_kernels, lk.lag_structure)
+    return expand_lag_matrix(lag_kernels, lk.lag_structure)::Matrix
 end
 
 """
@@ -94,7 +94,7 @@ function _solve_lagged_ipm(prob::IPMProblem)
 
     # Extract component matrices
     K0 = materialize(lk.immediate)
-    m = size(K0, 1)
+    m = size(K0, 1)::Int
     components = extract_lag_components(K_aug, m, lk.lag_structure)
     lag_kernels = components.kernels
 

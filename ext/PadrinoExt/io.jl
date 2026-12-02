@@ -7,26 +7,28 @@ PADRINO database I/O functions: download, load, save.
 
 Download the PADRINO database tables from GitHub.
 """
-function _pdb_download(; save::Bool=false, destination=nothing)
+function _pdb_download(; save::Bool = false, destination = nothing)
     if save && destination === nothing
         error("'destination' must be specified when save=true")
     end
 
-    tables = Dict{String,Any}()
+    tables = Dict{String, Any}()
 
     for tab_name in PADRINO_TABLES
         url = PADRINO_BASE_URL * tab_name * ".txt"
         @info "Downloading $tab_name..."
         try
             data = Downloads.download(url)
-            df = CSV.read(data, DataFrames.DataFrame;
-                          delim='\t',
-                          missingstring=["NA", ""],
-                          quotechar='"',
-                          types=_column_types(tab_name))
+            df = CSV.read(
+                data, DataFrames.DataFrame;
+                delim = '\t',
+                missingstring = ["NA", ""],
+                quotechar = '"',
+                types = _column_types(tab_name)
+            )
             tables[tab_name] = df
         catch e
-            @warn "Failed to download $tab_name" exception=e
+            @warn "Failed to download $tab_name" exception = e
             tables[tab_name] = DataFrames.DataFrame()
         end
     end
@@ -51,16 +53,18 @@ function _pdb_load(path::String)
         path = path * "/"
     end
 
-    tables = Dict{String,Any}()
+    tables = Dict{String, Any}()
 
     for tab_name in PADRINO_TABLES
         filepath = path * tab_name * ".txt"
         if isfile(filepath)
-            df = CSV.read(filepath, DataFrames.DataFrame;
-                          delim='\t',
-                          missingstring=["NA", ""],
-                          quotechar='"',
-                          types=_column_types(tab_name))
+            df = CSV.read(
+                filepath, DataFrames.DataFrame;
+                delim = '\t',
+                missingstring = ["NA", ""],
+                quotechar = '"',
+                types = _column_types(tab_name)
+            )
             tables[tab_name] = df
         else
             @warn "Table file not found: $filepath"
@@ -86,12 +90,15 @@ function _pdb_save(pdb::IPM.PadrinoDB, destination::String)
     for tab_name in PADRINO_TABLES
         filepath = destination * tab_name * ".txt"
         if haskey(pdb.tables, tab_name)
-            CSV.write(filepath, pdb.tables[tab_name];
-                      delim='\t',
-                      missingstring="NA",
-                      quotechar='"')
+            CSV.write(
+                filepath, pdb.tables[tab_name];
+                delim = '\t',
+                missingstring = "NA",
+                quotechar = '"'
+            )
         end
     end
+    return
 end
 
 """
@@ -107,5 +114,5 @@ function _column_types(tab_name::String)
     elseif tab_name == "StateVectors"
         return Dict(:n_bins => Int)
     end
-    return Dict{Symbol,Type}()
+    return Dict{Symbol, Type}()
 end

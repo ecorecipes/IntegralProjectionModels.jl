@@ -15,16 +15,16 @@ Created by `pdb_make_proto_ipm`.
 """
 struct PadrinoModel
     ipm_id::String
-    metadata::Dict{Symbol,Any}
-    state_variables::Vector{Dict{Symbol,Any}}
-    continuous_domains::Vector{Dict{Symbol,Any}}
-    integration_rules::Vector{Dict{Symbol,Any}}
-    state_vectors::Vector{Dict{Symbol,Any}}
-    kernels::Vector{Dict{Symbol,Any}}
-    vital_rates::Vector{Dict{Symbol,Any}}
-    parameters::Dict{String,Float64}
-    environmental_variables::Vector{Dict{Symbol,Any}}
-    par_set_indices::Vector{Dict{Symbol,Any}}
+    metadata::Dict{Symbol, Any}
+    state_variables::Vector{Dict{Symbol, Any}}
+    continuous_domains::Vector{Dict{Symbol, Any}}
+    integration_rules::Vector{Dict{Symbol, Any}}
+    state_vectors::Vector{Dict{Symbol, Any}}
+    kernels::Vector{Dict{Symbol, Any}}
+    vital_rates::Vector{Dict{Symbol, Any}}
+    parameters::Dict{String, Float64}
+    environmental_variables::Vector{Dict{Symbol, Any}}
+    par_set_indices::Vector{Dict{Symbol, Any}}
 end
 
 """
@@ -38,7 +38,7 @@ EnvironmentalVariables, and ParSetIndices.
 Requires `using CSV, DataFrames, Downloads` to access full functionality.
 """
 struct PadrinoDB
-    tables::Dict{String,Any}
+    tables::Dict{String, Any}
 end
 
 """

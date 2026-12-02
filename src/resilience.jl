@@ -5,8 +5,10 @@
 function _kernel_weights(k::MegaKernel, ::Any)
     return reduce(vcat, [ResilienceCore.mesh_weights(k.states[s]) for s in keys(k.states)])
 end
-function _kernel_weights(::AbstractIPMKernel,
-                         domain::StructuredPopulationCore.AbstractStateDomain)
+function _kernel_weights(
+        ::AbstractIPMKernel,
+        domain::StructuredPopulationCore.AbstractStateDomain
+    )
     return ResilienceCore.mesh_weights(domain)
 end
 function _kernel_weights(::AbstractIPMKernel, domain::NamedTuple)
@@ -38,20 +40,26 @@ stochastic one has a stochastic growth rate but no single spectrum. Both throw a
 """
 function ResilienceCore.linearise(prob::IPMProblem)
     prob.density isa StructuredPopulationCore.DensityIndependent ||
-        throw(ArgumentError("a density-dependent IPM has no single kernel; linearise its map at a " *
-                            "fixed point instead, with `linearise(to_discrete_problem(prob), n_star)`"))
+        throw(
+        ArgumentError(
+            "a density-dependent IPM has no single kernel; linearise its map at a " *
+                "fixed point instead, with `linearise(to_discrete_problem(prob), n_star)`"
+        )
+    )
     prob.stochasticity isa StructuredPopulationCore.Deterministic ||
         throw(ArgumentError("a stochastic IPM has no single kernel; use its stochastic growth rate"))
     K = Matrix{Float64}(materialize(prob.kernel))
     w = _kernel_weights(prob.kernel, prob.domain)
     length(w) == size(K, 1) ||
         throw(ArgumentError("the kernel has $(size(K, 1)) states but the domain $(length(w)) mesh points"))
-    return ResilienceCore.ProjectionMatrix(K; weights=w)
+    return ResilienceCore.ProjectionMatrix(K; weights = w)
 end
 
 function ResilienceCore.linearise(pi::PeriodicIPM)
     w = _kernel_weights(first(pi.kernels), pi.domain)
-    parts = [ResilienceCore.ProjectionMatrix(Matrix{Float64}(materialize(k)); weights=w)
-             for k in pi.kernels]
+    parts = [
+        ResilienceCore.ProjectionMatrix(Matrix{Float64}(materialize(k)); weights = w)
+            for k in pi.kernels
+    ]
     return ResilienceCore.PeriodicOperator(parts)
 end

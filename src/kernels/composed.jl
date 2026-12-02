@@ -8,7 +8,7 @@ Composed and mega-kernel types for combining sub-kernels.
 Sum of sub-kernels: `K(z', z) = K₁(z', z) + K₂(z', z) + ...`.
 Created by adding sub-kernels with `+`.
 """
-struct ComposedKernel{T<:Tuple} <: AbstractIPMKernel
+struct ComposedKernel{T <: Tuple} <: AbstractIPMKernel
     subkernels::T
 end
 
@@ -30,13 +30,13 @@ described by a collection of continuous and discrete domains.
 - `kernels`: Dict mapping `(Symbol, Symbol)` pairs to kernels
 - `states`: NamedTuple of domains (ContinuousDomain or DiscreteDomain)
 """
-struct MegaKernel{K,S}
+struct MegaKernel{K, S}
     kernels::K
     states::S
 end
 
 function MegaKernel(; states, kernels...)
-    kernel_dict = Dict{Tuple{Symbol,Symbol},AbstractIPMKernel}()
+    kernel_dict = Dict{Tuple{Symbol, Symbol}, AbstractIPMKernel}()
     for (key, kern) in kernels
         # Parse key like :size_to_size or :seedbank_to_size
         parts = split(String(key), "_to_")
@@ -73,17 +73,21 @@ Materialises in column-major order (first axis fastest) as
 `kron(materialize(k2), materialize(k1))` in 2D, and inductively
 `foldl((acc, M) -> kron(M, acc), mats)` in general dimensions.
 """
-struct ProductKernel{K<:Tuple{Vararg{AbstractIPMKernel}},D<:ProductDomain} <:
-       AbstractSubKernel
+struct ProductKernel{K <: Tuple{Vararg{AbstractIPMKernel}}, D <: ProductDomain} <:
+    AbstractSubKernel
     kernels::K
     domain::D
 
-    function ProductKernel(kernels::K,
-                           domain::D) where {K<:Tuple{Vararg{AbstractIPMKernel}},
-                                             D<:ProductDomain}
+    function ProductKernel(
+            kernels::K,
+            domain::D
+        ) where {
+            K <: Tuple{Vararg{AbstractIPMKernel}},
+            D <: ProductDomain,
+        }
         length(kernels) == ndims(domain) ||
             throw(DimensionMismatch("number of factor kernels ($(length(kernels))) must match ndims(domain) ($(ndims(domain)))"))
-        return new{K,D}(kernels, domain)
+        return new{K, D}(kernels, domain)
     end
 end
 

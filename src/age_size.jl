@@ -52,8 +52,10 @@ Returns a block matrix where:
 - P_max_age on the diagonal for the last age class (stay at max age)
 - F kernels in the first row block (all ages produce age-1 offspring)
 """
-function expand_age_kernels(p_func, f_func, age_structure::AgeStructure,
-                            domain::ContinuousDomain)
+function expand_age_kernels(
+        p_func, f_func, age_structure::AgeStructure,
+        domain::ContinuousDomain
+    )
     n_age = n_ages(age_structure)
     m = n_states(domain)
     total = m * n_age

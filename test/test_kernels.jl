@@ -10,7 +10,7 @@
         @test P.domain === domain
         @test P.eviction == NoCorrection
 
-        P2 = PKernel(s, g, domain; eviction=TruncatedDistributions)
+        P2 = PKernel(s, g, domain; eviction = TruncatedDistributions)
         @test P2.eviction == TruncatedDistributions
     end
 
@@ -50,12 +50,12 @@
         f = FecundityRate(0.01, 0.0005, 3.0, 0.7, 1.0)
 
         size_domain = ContinuousDomain(0.0, 50.0, 50)
-        states = (size=size_domain,)
+        states = (size = size_domain,)
 
         P = PKernel(s, g, size_domain)
         F = FKernel(f, size_domain)
 
-        mk = MegaKernel(; states=states, size_to_size=P + F)
+        mk = MegaKernel(; states = states, size_to_size = P + F)
         @test mk.states === states
         @test haskey(mk.kernels, (:size, :size))
     end

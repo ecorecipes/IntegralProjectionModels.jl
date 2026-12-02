@@ -23,17 +23,21 @@ using Catlab.Programs: @relation
         survive_grow(z, z_new)
         reproduce(z, z_new)
     end
-    K2 = @test_logs (:warn, r"ignores UWD junction wiring") compose_from_uwd(uwd2,
-                                                                             sub_kernels,
-                                                                             dom)
+    K2 = @test_logs (:warn, r"ignores UWD junction wiring") compose_from_uwd(
+        uwd2,
+        sub_kernels,
+        dom
+    )
     @test K2 ≈ K_expected
 
     # Missing box kernel throws an error
     @test_throws ErrorException compose_from_uwd(uwd1, Dict(:survive_grow => k1), dom)
 
     # Regression: IntegralProjectionModelsCatlabExt must NOT pirate/hijack coarsen(::Matrix, ::FinFunction)
-    ext_mod = Base.get_extension(IntegralProjectionModels,
-                                 :IntegralProjectionModelsCatlabExt)
+    ext_mod = Base.get_extension(
+        IntegralProjectionModels,
+        :IntegralProjectionModelsCatlabExt
+    )
     @test ext_mod !== nothing
     @test !any(m -> m.module === ext_mod, methods(coarsen))
 end

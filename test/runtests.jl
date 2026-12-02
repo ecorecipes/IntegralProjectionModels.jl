@@ -33,4 +33,6 @@ using Statistics
     if Base.find_package("Catlab") !== nothing
         include("test_catlab_ext.jl")
     end
+    include("test_aqua.jl")
+    include("test_jet.jl")
 end

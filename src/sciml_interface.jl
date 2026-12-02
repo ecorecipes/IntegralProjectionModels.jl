@@ -13,7 +13,7 @@ Convert an IPMProblem to a `SciMLBase.DiscreteProblem`.
 The resulting problem can be solved with `OrdinaryDiffEq.FunctionMap()` or
 similar discrete solvers from the SciML ecosystem.
 """
-function to_discrete_problem(prob::IPMProblem{S,DensityIndependent,Deterministic}) where {S}
+function to_discrete_problem(prob::IPMProblem{S, DensityIndependent, Deterministic}) where {S}
     K = materialize(prob.kernel)
     normalize = prob.normalize
     function ipm_step!(du, u, p, t)
@@ -30,7 +30,7 @@ function to_discrete_problem(prob::IPMProblem{S,DensityIndependent,Deterministic
     return SciMLBase.DiscreteProblem(ipm_step!, prob.n0, Float64.(prob.tspan), p0)
 end
 
-function to_discrete_problem(prob::IPMProblem{S,DensityDependent,Deterministic}) where {S}
+function to_discrete_problem(prob::IPMProblem{S, DensityDependent, Deterministic}) where {S}
     kernel_fn = prob.kernel
     normalize = prob.normalize
     function ipm_step!(du, u, p, t)

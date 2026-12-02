@@ -65,10 +65,10 @@
         g = NormalGrowth(0.2, 1.02, 0.7)
 
         small_domain = ContinuousDomain(0.0, 10.0, 20)
-        states = (size=small_domain,)
+        states = (size = small_domain,)
 
         P = PKernel(s, g, small_domain)
-        mk = MegaKernel(; states=states, size_to_size=P)
+        mk = MegaKernel(; states = states, size_to_size = P)
         K = materialize(mk)
 
         @test size(K) == (20, 20)

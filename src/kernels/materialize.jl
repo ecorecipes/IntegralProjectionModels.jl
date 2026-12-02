@@ -213,12 +213,14 @@ end
     return f(zp..., z...)
 end
 
-function materialize(k::PKernel{<:Any,<:Any,<:ProductDomain})
+function materialize(k::PKernel{<:Any, <:Any, <:ProductDomain})
     pts = meshpoints(k.domain)
     w = meshweights(k.domain)
     m = length(pts)
-    T = typeof(w[1] * _eval_state_fn(k.survival, pts[1]) *
-               _eval_pair_fn(k.growth, pts[1], pts[1]))
+    T = typeof(
+        w[1] * _eval_state_fn(k.survival, pts[1]) *
+            _eval_pair_fn(k.growth, pts[1], pts[1])
+    )
     K = zeros(T, m, m)
 
     if k.eviction == TruncatedDistributions
@@ -250,7 +252,7 @@ function materialize(k::PKernel{<:Any,<:Any,<:ProductDomain})
     return K
 end
 
-function materialize(k::FKernel{<:Any,<:ProductDomain})
+function materialize(k::FKernel{<:Any, <:ProductDomain})
     pts = meshpoints(k.domain)
     w = meshweights(k.domain)
     m = length(pts)
@@ -265,7 +267,7 @@ function materialize(k::FKernel{<:Any,<:ProductDomain})
     return K
 end
 
-function materialize(k::CustomKernel{<:Any,<:ProductDomain})
+function materialize(k::CustomKernel{<:Any, <:ProductDomain})
     pts = meshpoints(k.domain)
     w = meshweights(k.domain)
     m = length(pts)
@@ -288,7 +290,7 @@ products in column-major axis order (`kron(M2, M1)` in 2D).
 """
 function materialize(pk::ProductKernel)
     mats = map(materialize, pk.kernels)
-    return foldl((acc, M) -> kron(M, acc), Base.Iterators.drop(mats, 1); init=first(mats))
+    return foldl((acc, M) -> kron(M, acc), Base.Iterators.drop(mats, 1); init = first(mats))
 end
 
 """
@@ -306,21 +308,21 @@ function materialize(mk::MegaKernel)
     total = sum(state_sizes)
 
     # Compute offsets for each state
-    offsets = Dict{Symbol,Int}()
+    offsets = Dict{Symbol, Int}()
     offset = 0
     for (name, sz) in zip(state_names, state_sizes)
         offsets[name] = offset
         offset += sz
     end
 
-    materialized = Dict{Tuple{Symbol,Symbol},AbstractMatrix}()
+    materialized = Dict{Tuple{Symbol, Symbol}, AbstractMatrix}()
     for (key, kernel) in mk.kernels
         materialized[key] = materialize(kernel)
     end
 
     # Infer element type from sub-kernels
     Telm = isempty(materialized) ? Float64 :
-           promote_type((eltype(M) for M in values(materialized))...)
+        promote_type((eltype(M) for M in values(materialized))...)
     K = zeros(Telm, total, total)
 
     for ((from, to), M) in materialized

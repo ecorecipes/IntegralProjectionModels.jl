@@ -3,8 +3,10 @@ Plot recipes for IPM visualization using RecipesBase.
 """
 
 # Kernel heatmap
-@recipe function f(::Type{Val{:kernel_heatmap}}, K::AbstractMatrix,
-                   domain::ContinuousDomain)
+@recipe function f(
+        ::Type{Val{:kernel_heatmap}}, K::AbstractMatrix,
+        domain::ContinuousDomain
+    )
     z = meshpoints(domain)
     seriestype := :heatmap
     xlabel --> "Size (t)"

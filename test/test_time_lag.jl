@@ -66,8 +66,10 @@
         lk = LaggedKernel(P, F)
         m = length(mesh)
         n0 = ones(m) ./ m
-        prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
-                          lk, domain, n0, (0, 200))
+        prob = IPMProblem(
+            SimpleIPM(), DensityIndependent(), Deterministic(),
+            lk, domain, n0, (0, 200)
+        )
         sol = solve(prob, DirectIteration())
 
         @test sol.retcode == :Success
@@ -80,15 +82,17 @@
         λ_iter = sol.lambdas[end]
         K_aug = materialize(lk)
         λ_eigen = lambda(K_aug)
-        @test λ_iter ≈ λ_eigen atol=0.01
+        @test λ_iter ≈ λ_eigen atol = 0.01
     end
 
     @testset "EigenAnalysis with LaggedKernel" begin
         lk = LaggedKernel(P, F)
         m = length(mesh)
         n0 = ones(m) ./ m
-        prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
-                          lk, domain, n0, (0, 50))
+        prob = IPMProblem(
+            SimpleIPM(), DensityIndependent(), Deterministic(),
+            lk, domain, n0, (0, 50)
+        )
         sol = solve(prob, EigenAnalysis())
 
         @test sol.retcode == :Success
@@ -107,12 +111,12 @@
 
         @test λ_lagged > 0
         @test isfinite(λ_lagged)
-        @test !isapprox(λ_lagged, λ_standard; atol=1e-4)
+        @test !isapprox(λ_lagged, λ_standard; atol = 1.0e-4)
     end
 
     @testset "Multi-lag L=2" begin
         # F at lag 2
-        lagged_dict = Dict{Int,typeof(F)}(2 => F)
+        lagged_dict = Dict{Int, typeof(F)}(2 => F)
         lk = LaggedKernel(P, lagged_dict, TimeLagStructure(2))
         K_aug = materialize(lk)
         m = length(mesh)
@@ -124,8 +128,10 @@
 
         # DirectIteration should work
         n0 = ones(m) ./ m
-        prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
-                          lk, domain, n0, (0, 50))
+        prob = IPMProblem(
+            SimpleIPM(), DensityIndependent(), Deterministic(),
+            lk, domain, n0, (0, 50)
+        )
         sol = solve(prob, DirectIteration())
         @test sol.retcode == :Success
     end
@@ -134,11 +140,13 @@
         lk = LaggedKernel(P, F)
         m = length(mesh)
         n0 = ones(m)
-        prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
-                          lk, domain, n0, (0, 20); normalize=true)
+        prob = IPMProblem(
+            SimpleIPM(), DensityIndependent(), Deterministic(),
+            lk, domain, n0, (0, 20); normalize = true
+        )
         sol = solve(prob, DirectIteration())
         @test sol.retcode == :Success
         # With normalization, population should stay bounded
-        @test all(sum.(sol.u) .< 1e10)
+        @test all(sum.(sol.u) .< 1.0e10)
     end
 end

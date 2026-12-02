@@ -4,7 +4,7 @@ transient metrics for integral projection models (1D, 2D `ProductDomain`, and
 general `MegaKernel`).
 """
 
-const _IPMKernelLike = Union{AbstractIPMKernel,MegaKernel}
+const _IPMKernelLike = Union{AbstractIPMKernel, MegaKernel}
 
 function _ipm_matrix(x::_IPMKernelLike)
     return Matrix{Float64}(materialize(x))
@@ -60,9 +60,9 @@ function _ipm_r0_from_pf(P::Matrix{Float64}, F::Matrix{Float64})
         throw(DimensionMismatch("P $(size(P)) and F $(size(F)) must have matching dimensions"))
     n = size(P, 1)
     ρP = maximum(abs, eigvals(P))
-    ρP >= 1.0 - 1e-12 && return Inf
+    ρP >= 1.0 - 1.0e-12 && return Inf
     ImP = Matrix{Float64}(I, n, n) - P
-    lu_imp = lu(ImP; check=false)
+    lu_imp = lu(ImP; check = false)
     issuccess(lu_imp) || return Inf
     N = inv(lu_imp)
     R = F * N
@@ -103,34 +103,52 @@ end
 Fixed-design Life Table Response Experiment (LTRE) comparing two IPM kernels,
 problems, or solutions via their discretised projection matrices.
 """
-function StructuredPopulationCore.ltre(treatment::_IPMKernelLike, reference::_IPMKernelLike;
-                                       method::Symbol=:midpoint)
-    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method=method)
+function StructuredPopulationCore.ltre(
+        treatment::_IPMKernelLike, reference::_IPMKernelLike;
+        method::Symbol = :midpoint
+    )
+    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method = method)
 end
 
-function StructuredPopulationCore.ltre(treatment::IPMProblem, reference::IPMProblem;
-                                       method::Symbol=:midpoint)
-    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method=method)
+function StructuredPopulationCore.ltre(
+        treatment::IPMProblem, reference::IPMProblem;
+        method::Symbol = :midpoint
+    )
+    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method = method)
 end
 
-function StructuredPopulationCore.ltre(treatment::IPMSolution, reference::IPMSolution;
-                                       method::Symbol=:midpoint)
-    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method=method)
+function StructuredPopulationCore.ltre(
+        treatment::IPMSolution, reference::IPMSolution;
+        method::Symbol = :midpoint
+    )
+    return ltre(_ipm_matrix(treatment), _ipm_matrix(reference); method = method)
 end
 
-function StructuredPopulationCore.ltre(treatments::AbstractVector{<:Union{_IPMKernelLike,
-                                                                          IPMProblem}},
-                                       reference::Union{_IPMKernelLike,IPMProblem};
-                                       method::Symbol=:midpoint)
+function StructuredPopulationCore.ltre(
+        treatments::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        },
+        reference::Union{_IPMKernelLike, IPMProblem};
+        method::Symbol = :midpoint
+    )
     ref_mat = _ipm_matrix(reference)
-    return [ltre(_ipm_matrix(t), ref_mat; method=method) for t in treatments]
+    return [ltre(_ipm_matrix(t), ref_mat; method = method) for t in treatments]
 end
 
-function StructuredPopulationCore.ltre(kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                       IPMProblem}};
-                                       ref::Union{Symbol,Int}=:mean,
-                                       method::Symbol=:midpoint)
-    return ltre([_ipm_matrix(k) for k in kernels]; ref=ref, method=method)
+function StructuredPopulationCore.ltre(
+        kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        };
+        ref::Union{Symbol, Int} = :mean,
+        method::Symbol = :midpoint
+    )
+    return ltre([_ipm_matrix(k) for k in kernels]; ref = ref, method = method)
 end
 
 """
@@ -140,44 +158,80 @@ Random-design Life Table Response Experiment (LTRE) across a collection of IPM
 kernels or deterministic `IPMProblem`s, decomposing `Var(λ)` into kernel-element
 variance and covariance contributions.
 """
-function StructuredPopulationCore.ltre_random(kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                              IPMProblem}})
+function StructuredPopulationCore.ltre_random(
+        kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        }
+    )
     return ltre_random([_ipm_matrix(k) for k in kernels])
 end
 
-function StructuredPopulationCore.stochastic_ltre(treatment_kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                                            IPMProblem}},
-                                                  reference_kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                                            IPMProblem}};
-                                                  kwargs...)
-    return stochastic_ltre([_ipm_matrix(k) for k in treatment_kernels],
-                           [_ipm_matrix(k) for k in reference_kernels]; kwargs...)
+function StructuredPopulationCore.stochastic_ltre(
+        treatment_kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        },
+        reference_kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        };
+        kwargs...
+    )
+    return stochastic_ltre(
+        [_ipm_matrix(k) for k in treatment_kernels],
+        [_ipm_matrix(k) for k in reference_kernels]; kwargs...
+    )
 end
 
-function StructuredPopulationCore.sna_ltre(treatment_kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                                     IPMProblem}},
-                                           reference_kernels::AbstractVector{<:Union{_IPMKernelLike,
-                                                                                     IPMProblem}})
-    return sna_ltre([_ipm_matrix(k) for k in treatment_kernels],
-                    [_ipm_matrix(k) for k in reference_kernels])
+function StructuredPopulationCore.sna_ltre(
+        treatment_kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        },
+        reference_kernels::AbstractVector{
+            <:Union{
+                _IPMKernelLike,
+                IPMProblem,
+            },
+        }
+    )
+    return sna_ltre(
+        [_ipm_matrix(k) for k in treatment_kernels],
+        [_ipm_matrix(k) for k in reference_kernels]
+    )
 end
 
-function StructuredPopulationCore.exact_ltre(treatment::_IPMKernelLike,
-                                             reference::_IPMKernelLike;
-                                             kwargs...)
+function StructuredPopulationCore.exact_ltre(
+        treatment::_IPMKernelLike,
+        reference::_IPMKernelLike;
+        kwargs...
+    )
     return exact_ltre(_ipm_matrix(treatment), _ipm_matrix(reference); kwargs...)
 end
 
-function StructuredPopulationCore.exact_ltre(treatment::IPMProblem, reference::IPMProblem;
-                                             kwargs...)
+function StructuredPopulationCore.exact_ltre(
+        treatment::IPMProblem, reference::IPMProblem;
+        kwargs...
+    )
     return exact_ltre(_ipm_matrix(treatment), _ipm_matrix(reference); kwargs...)
 end
 
 # --- Transient attenuation & inertia (Stott et al. 2011) for IPMs ---
 
 function _ipm_projection_op(k::MegaKernel)
-    return ResilienceCore.ProjectionMatrix(_ipm_matrix(k);
-                                           weights=_kernel_weights(k, k.states))
+    return ResilienceCore.ProjectionMatrix(
+        _ipm_matrix(k);
+        weights = _kernel_weights(k, k.states)
+    )
 end
 
 function _ipm_projection_op(k::AbstractIPMKernel)
@@ -233,26 +287,34 @@ end
 function StructuredPopulationCore.case_inertia(k::_IPMKernelLike, n0::AbstractVector)
     return case_inertia(_ipm_projection_op(k), n0)
 end
-function StructuredPopulationCore.case_inertia(prob::IPMProblem, n0::AbstractVector=prob.n0)
+function StructuredPopulationCore.case_inertia(prob::IPMProblem, n0::AbstractVector = prob.n0)
     return case_inertia(_ipm_projection_op(prob), n0)
 end
 
-function StructuredPopulationCore.case_attenuation(k::_IPMKernelLike, n0::AbstractVector;
-                                                   kwargs...)
+function StructuredPopulationCore.case_attenuation(
+        k::_IPMKernelLike, n0::AbstractVector;
+        kwargs...
+    )
     return case_attenuation(_ipm_projection_op(k), n0; kwargs...)
 end
-function StructuredPopulationCore.case_attenuation(prob::IPMProblem,
-                                                   n0::AbstractVector=prob.n0; kwargs...)
+function StructuredPopulationCore.case_attenuation(
+        prob::IPMProblem,
+        n0::AbstractVector = prob.n0; kwargs...
+    )
     return case_attenuation(_ipm_projection_op(prob), n0; kwargs...)
 end
 
-function StructuredPopulationCore.transient_summary(k::_IPMKernelLike,
-                                                    n0::Union{AbstractVector,Nothing}=nothing;
-                                                    kwargs...)
+function StructuredPopulationCore.transient_summary(
+        k::_IPMKernelLike,
+        n0::Union{AbstractVector, Nothing} = nothing;
+        kwargs...
+    )
     return transient_summary(_ipm_projection_op(k), n0; kwargs...)
 end
-function StructuredPopulationCore.transient_summary(prob::IPMProblem,
-                                                    n0::Union{AbstractVector,Nothing}=prob.n0;
-                                                    kwargs...)
+function StructuredPopulationCore.transient_summary(
+        prob::IPMProblem,
+        n0::Union{AbstractVector, Nothing} = prob.n0;
+        kwargs...
+    )
     return transient_summary(_ipm_projection_op(prob), n0; kwargs...)
 end

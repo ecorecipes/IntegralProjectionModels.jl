@@ -22,7 +22,7 @@ function dd_kernel(n_t, t, p)
     survival(z) = 1 / (1 + exp(-(s_int + s_slope * z)))
     growth(z_prime, z) = pdf(Normal(g_int + g_slope * z, sd_g), z_prime)
     function fecundity(z_prime, z)
-        exp(f_int + f_slope * z) * pdf(Normal(mu_fd, sd_fd), z_prime)
+        return exp(f_int + f_slope * z) * pdf(Normal(mu_fd, sd_fd), z_prime)
     end
 
     P = PKernel(CustomVitalRate(survival), CustomVitalRate(growth), domain)

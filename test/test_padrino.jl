@@ -12,29 +12,47 @@ using Distributions
     end
 
     @testset "PadrinoDB and PadrinoModel types" begin
-        pdb = PadrinoDB(Dict{String,Any}("Metadata" => nothing))
+        pdb = PadrinoDB(Dict{String, Any}("Metadata" => nothing))
         @test pdb isa PadrinoDB
         @test haskey(pdb.tables, "Metadata")
 
-        pm = PadrinoModel("test_id",
-                          Dict{Symbol,Any}(:species_accepted => "Test species"),
-                          [Dict{Symbol,Any}(:state_variable => "size", :discrete => false)],
-                          [Dict{Symbol,Any}(:state_variable => "size", :lower => 0.0,
-                                            :upper => 50.0)],
-                          [Dict{Symbol,Any}(:kernel_id => "P",
-                                            :integration_rule => "midpoint")],
-                          [Dict{Symbol,Any}(:expression => "size", :n_bins => 100)],
-                          [Dict{Symbol,Any}(:kernel_id => "P", :model_family => "CC",
-                                            :formula => "P = s * g",
-                                            :domain_start => "size",
-                                            :domain_end => "size")],
-                          [Dict{Symbol,Any}(:name => "s",
-                                            :formula => "s = 1/(1+exp(-(s_int + s_slope * size_1)))",
-                                            :model_type => "Evaluated",
-                                            :kernel_ids => ["P"])],
-                          Dict{String,Float64}("s_int" => 2.2, "s_slope" => 0.25),
-                          Dict{Symbol,Any}[],
-                          Dict{Symbol,Any}[])
+        pm = PadrinoModel(
+            "test_id",
+            Dict{Symbol, Any}(:species_accepted => "Test species"),
+            [Dict{Symbol, Any}(:state_variable => "size", :discrete => false)],
+            [
+                Dict{Symbol, Any}(
+                    :state_variable => "size", :lower => 0.0,
+                    :upper => 50.0
+                ),
+            ],
+            [
+                Dict{Symbol, Any}(
+                    :kernel_id => "P",
+                    :integration_rule => "midpoint"
+                ),
+            ],
+            [Dict{Symbol, Any}(:expression => "size", :n_bins => 100)],
+            [
+                Dict{Symbol, Any}(
+                    :kernel_id => "P", :model_family => "CC",
+                    :formula => "P = s * g",
+                    :domain_start => "size",
+                    :domain_end => "size"
+                ),
+            ],
+            [
+                Dict{Symbol, Any}(
+                    :name => "s",
+                    :formula => "s = 1/(1+exp(-(s_int + s_slope * size_1)))",
+                    :model_type => "Evaluated",
+                    :kernel_ids => ["P"]
+                ),
+            ],
+            Dict{String, Float64}("s_int" => 2.2, "s_slope" => 0.25),
+            Dict{Symbol, Any}[],
+            Dict{Symbol, Any}[]
+        )
         @test pm isa PadrinoModel
         @test pm.ipm_id == "test_id"
     end
@@ -67,8 +85,10 @@ using Distributions
 
         @testset "R Expression Parser" begin
             # Access parser through the extension module
-            ext = Base.get_extension(IntegralProjectionModels,
-                                     :IntegralProjectionModelsPadrinoExt)
+            ext = Base.get_extension(
+                IntegralProjectionModels,
+                :IntegralProjectionModelsPadrinoExt
+            )
             if ext !== nothing
                 @testset "Tokenizer" begin
                     tokens = ext.tokenize("1 + 2 * 3")
@@ -144,9 +164,11 @@ using Distributions
                 end
 
                 @testset "Dependency ordering" begin
-                    vrs = Dict{String,Any}("a" => :(x + 1),
-                                           "b" => :(a * 2),
-                                           "c" => :(b + a))
+                    vrs = Dict{String, Any}(
+                        "a" => :(x + 1),
+                        "b" => :(a * 2),
+                        "c" => :(b + a)
+                    )
                     order = ext.resolve_dependency_order(vrs)
                     @test findfirst(==("a"), order) < findfirst(==("b"), order)
                     @test findfirst(==("a"), order) < findfirst(==("c"), order)
@@ -166,12 +188,12 @@ using Distributions
                 @test haskey(pdb.tables, "VitalRateExpr")
                 @test haskey(pdb.tables, "ParameterValues")
             catch e
-                @warn "PADRINO download failed (expected if no internet)" exception=e
+                @warn "PADRINO download failed (expected if no internet)" exception = e
                 @test_skip "PADRINO download requires internet"
             end
 
             if pdb !== nothing && haskey(pdb.tables, "Metadata") &&
-               DataFrames.nrow(pdb.tables["Metadata"]) > 0
+                    DataFrames.nrow(pdb.tables["Metadata"]) > 0
                 @testset "Query functions" begin
                     species = pdb_species(pdb)
                     @test length(species) > 0
@@ -194,11 +216,11 @@ using Distributions
                     test_ids = String.(pdb.tables["Metadata"].ipm_id)
 
                     if "aaa310" in test_ids
-                        protos = pdb_make_proto_ipm(pdb; ipm_id="aaa310")
+                        protos = pdb_make_proto_ipm(pdb; ipm_id = "aaa310")
                         @test haskey(protos, "aaa310")
                         @test protos["aaa310"] isa PadrinoModel
 
-                        ipms = pdb_make_ipm(protos; tspan=(0, 100))
+                        ipms = pdb_make_ipm(protos; tspan = (0, 100))
                         if haskey(ipms, "aaa310")
                             ipm = ipms["aaa310"]
                             @test ipm isa IPMProblem
@@ -213,10 +235,10 @@ using Distributions
                 @testset "Batch model building" begin
                     # Try building a few models
                     test_ids = String.(pdb.tables["Metadata"].ipm_id[1:min(5, end)])
-                    protos = pdb_make_proto_ipm(pdb; ipm_id=test_ids)
+                    protos = pdb_make_proto_ipm(pdb; ipm_id = test_ids)
                     @test length(protos) > 0
 
-                    ipms = pdb_make_ipm(protos; tspan=(0, 50))
+                    ipms = pdb_make_ipm(protos; tspan = (0, 50))
                     @test ipms isa Dict
                     # At least some should build successfully
                     @info "Built $(length(ipms)) / $(length(protos)) models"

@@ -24,7 +24,7 @@
         # Lambda should converge
         λ_final = sol.lambdas[end]
         λ_penult = sol.lambdas[end - 1]
-        @test abs(λ_final - λ_penult) < 1e-6
+        @test abs(λ_final - λ_penult) < 1.0e-6
 
         # Eigenanalysis should be performed
         @test sol.eigenanalysis !== nothing
@@ -40,10 +40,10 @@
         @test sol.eigenanalysis.lambda > 0
 
         # Stable distribution should sum to 1
-        @test sum(sol.eigenanalysis.stable_dist) ≈ 1.0 atol = 1e-10
+        @test sum(sol.eigenanalysis.stable_dist) ≈ 1.0 atol = 1.0e-10
 
         # Reproductive value normalized so dot(v, w) = 1
-        @test dot(sol.eigenanalysis.repro_value, sol.eigenanalysis.stable_dist) ≈ 1.0 atol = 1e-6
+        @test dot(sol.eigenanalysis.repro_value, sol.eigenanalysis.stable_dist) ≈ 1.0 atol = 1.0e-6
     end
 
     @testset "DirectIteration matches EigenAnalysis" begin
@@ -52,16 +52,16 @@
         sol_eigen = solve(prob, EigenAnalysis())
 
         # Lambda from iteration should converge to eigenvalue
-        @test sol_iter.lambdas[end] ≈ sol_eigen.eigenanalysis.lambda atol = 1e-4
+        @test sol_iter.lambdas[end] ≈ sol_eigen.eigenanalysis.lambda atol = 1.0e-4
     end
 
     @testset "Normalized iteration" begin
-        prob = IPMProblem(kernel, domain, n0, (0, 50); normalize=true)
+        prob = IPMProblem(kernel, domain, n0, (0, 50); normalize = true)
         sol = solve(prob)
 
         # Population should remain normalized
         for u in sol.u
-            @test sum(u) ≈ 1.0 atol = 1e-10
+            @test sum(u) ≈ 1.0 atol = 1.0e-10
         end
     end
 

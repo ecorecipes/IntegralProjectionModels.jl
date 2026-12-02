@@ -42,14 +42,16 @@ sub_kernels = Dict(
 K = compose_from_uwd(uwd, sub_kernels, domain)
 ```
 """
-function IntegralProjectionModels.compose_from_uwd(uwd, sub_kernels::Dict,
-                                                   domain::IntegralProjectionModels.ContinuousDomain)
+function IntegralProjectionModels.compose_from_uwd(
+        uwd, sub_kernels::Dict,
+        domain::IntegralProjectionModels.ContinuousDomain
+    )
     n_junctions = nparts(uwd, :Junction)
     if n_junctions > 1
         @warn "compose_from_uwd ignores UWD junction wiring ($n_junctions junctions) and " *
-              "sums all box kernels onto the single shared domain. Use `oapply` on " *
-              "`ProjectionSharer`s or `compose` on `OpenCommunity`s in " *
-              "`CategoricalPopulationDynamics.jl` for UWD-wired composition."
+            "sums all box kernels onto the single shared domain. Use `oapply` on " *
+            "`ProjectionSharer`s or `compose` on `OpenCommunity`s in " *
+            "`CategoricalPopulationDynamics.jl` for UWD-wired composition."
     end
 
     z = IntegralProjectionModels.meshpoints(domain)
@@ -61,8 +63,10 @@ function IntegralProjectionModels.compose_from_uwd(uwd, sub_kernels::Dict,
     for b in 1:n_boxes
         box_name = Symbol(subpart(uwd, b, :name))
         haskey(sub_kernels, box_name) ||
-            error("No sub-kernel provided for UWD box :$box_name. " *
-                  "Available: $(collect(keys(sub_kernels)))")
+            error(
+            "No sub-kernel provided for UWD box :$box_name. " *
+                "Available: $(collect(keys(sub_kernels)))"
+        )
         kfn = sub_kernels[box_name]
         @inbounds for j in 1:m
             for i in 1:m

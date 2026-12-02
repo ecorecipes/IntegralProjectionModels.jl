@@ -30,8 +30,10 @@ end
 
 Apply eviction correction to a kernel matrix.
 """
-function apply_eviction!(K::Matrix{Float64}, evict_type::String,
-                         domain::IPM.ContinuousDomain)
+function apply_eviction!(
+        K::Matrix{Float64}, evict_type::String,
+        domain::IPM.ContinuousDomain
+    )
     correction = map_eviction_type(evict_type)
 
     if correction == IPM.DiscreteExtrema

@@ -15,10 +15,14 @@ struct FecundityRate{T} <: AbstractFecundityRate
 end
 
 function FecundityRate(intercept, slope, recruit_mean, recruit_sd, establishment_prob)
-    T = promote_type(typeof(intercept), typeof(slope), typeof(recruit_mean),
-                     typeof(recruit_sd), typeof(establishment_prob))
-    return FecundityRate{T}(T(intercept), T(slope), T(recruit_mean), T(recruit_sd),
-                            T(establishment_prob))
+    T = promote_type(
+        typeof(intercept), typeof(slope), typeof(recruit_mean),
+        typeof(recruit_sd), typeof(establishment_prob)
+    )
+    return FecundityRate{T}(
+        T(intercept), T(slope), T(recruit_mean), T(recruit_sd),
+        T(establishment_prob)
+    )
 end
 
 function (f::FecundityRate)(z_prime, z)
@@ -43,12 +47,18 @@ struct LogisticFecundityRate{T} <: AbstractFecundityRate
     recruit_sd::T
 end
 
-function LogisticFecundityRate(repr_int, repr_slope, seed_int, seed_slope,
-                               recruit_mean, recruit_sd)
-    T = promote_type(typeof(repr_int), typeof(repr_slope), typeof(seed_int),
-                     typeof(seed_slope), typeof(recruit_mean), typeof(recruit_sd))
-    return LogisticFecundityRate{T}(T(repr_int), T(repr_slope), T(seed_int), T(seed_slope),
-                                    T(recruit_mean), T(recruit_sd))
+function LogisticFecundityRate(
+        repr_int, repr_slope, seed_int, seed_slope,
+        recruit_mean, recruit_sd
+    )
+    T = promote_type(
+        typeof(repr_int), typeof(repr_slope), typeof(seed_int),
+        typeof(seed_slope), typeof(recruit_mean), typeof(recruit_sd)
+    )
+    return LogisticFecundityRate{T}(
+        T(repr_int), T(repr_slope), T(seed_int), T(seed_slope),
+        T(recruit_mean), T(recruit_sd)
+    )
 end
 
 function (f::LogisticFecundityRate)(z_prime, z)

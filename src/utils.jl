@@ -47,12 +47,14 @@ function point_population(domain::ContinuousDomain, z0::Real)
     return n
 end
 
-function point_population(domain::ProductDomain{N},
-                          z0::Union{NTuple{N,Real},AbstractVector{<:Real}}) where {N}
+function point_population(
+        domain::ProductDomain{N},
+        z0::Union{NTuple{N, Real}, AbstractVector{<:Real}}
+    ) where {N}
     length(z0) == N ||
         throw(DimensionMismatch("point z0 length ($(length(z0))) must match ndims(domain) ($N)"))
     pts = meshpoints(domain)
-    z0f = NTuple{N,Float64}(Float64(z0[k]) for k in 1:N)
+    z0f = NTuple{N, Float64}(Float64(z0[k]) for k in 1:N)
     idx = argmin([sum((pt[k] - z0f[k])^2 for k in 1:N) for pt in pts])
     n = zeros(Float64, n_states(domain))
     n[idx] = 1.0
@@ -75,9 +77,11 @@ function normal_population(domain::ContinuousDomain, mean, sd)
     return s > 0 ? n ./ s : n
 end
 
-function normal_population(domain::ProductDomain{N},
-                           means::Union{NTuple{N,Real},AbstractVector{<:Real}},
-                           sds::Union{NTuple{N,Real},AbstractVector{<:Real}}) where {N}
+function normal_population(
+        domain::ProductDomain{N},
+        means::Union{NTuple{N, Real}, AbstractVector{<:Real}},
+        sds::Union{NTuple{N, Real}, AbstractVector{<:Real}}
+    ) where {N}
     length(means) == N && length(sds) == N ||
         throw(DimensionMismatch("means and sds must each have length $N"))
     dists = ntuple(k -> Normal(Float64(means[k]), Float64(sds[k])), N)
@@ -88,8 +92,10 @@ function normal_population(domain::ProductDomain{N},
     return s > 0 ? n ./ s : n
 end
 
-function normal_population(domain::ProductDomain{N},
-                           dist::MultivariateDistribution) where {N}
+function normal_population(
+        domain::ProductDomain{N},
+        dist::MultivariateDistribution
+    ) where {N}
     length(dist) == N ||
         throw(DimensionMismatch("distribution dimension ($(length(dist))) must match ndims(domain) ($N)"))
     pts = meshpoints(domain)

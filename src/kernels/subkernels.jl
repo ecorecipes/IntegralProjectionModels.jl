@@ -8,14 +8,14 @@ Concrete sub-kernel types for IPM construction.
 Survival-growth (P) kernel: `P(z', z) = s(z) * g(z', z)`.
 Represents the probability of surviving and transitioning from size `z` to `z'`.
 """
-struct PKernel{S,G,D} <: AbstractSubKernel
+struct PKernel{S, G, D} <: AbstractSubKernel
     survival::S
     growth::G
     domain::D
     eviction::EvictionCorrection
 end
 
-function PKernel(survival, growth, domain; eviction=NoCorrection)
+function PKernel(survival, growth, domain; eviction = NoCorrection)
     return PKernel(survival, growth, domain, eviction)
 end
 
@@ -25,13 +25,13 @@ end
 Fecundity (F) kernel: `F(z', z) = f(z', z)`.
 Represents the production of new individuals of size `z'` from parents of size `z`.
 """
-struct FKernel{F,D} <: AbstractSubKernel
+struct FKernel{F, D} <: AbstractSubKernel
     fecundity::F
     domain::D
     eviction::EvictionCorrection
 end
 
-function FKernel(fecundity, domain; eviction=NoCorrection)
+function FKernel(fecundity, domain; eviction = NoCorrection)
     return FKernel(fecundity, domain, eviction)
 end
 
@@ -40,14 +40,14 @@ end
 
 Kernel defined by an arbitrary function `func(z', z)` or `func(z', z, params)`.
 """
-struct CustomKernel{F,D} <: AbstractSubKernel
+struct CustomKernel{F, D} <: AbstractSubKernel
     func::F
     domain::D
     family::KernelFamily
     eviction::EvictionCorrection
 end
 
-function CustomKernel(func, domain; family=CC, eviction=NoCorrection)
+function CustomKernel(func, domain; family = CC, eviction = NoCorrection)
     return CustomKernel(func, domain, family, eviction)
 end
 

@@ -14,7 +14,7 @@ function p_func(age)
     # Survival increases with age, then plateaus
     s = LinearSurvival(0.5 + 0.3 * min(age, 3), 0.1)
     g = NormalGrowth(0.5, 0.9, 0.5)
-    PKernel(s, g, domain)
+    return PKernel(s, g, domain)
 end
 
 # Age-specific F kernels (fecundity)
@@ -25,7 +25,7 @@ function f_func(age)
     end
     # Fecundity increases with age
     f = FecundityRate(0.01 * age, 0.005, 2.0, 0.5, 1.0)
-    FKernel(f, domain)
+    return FKernel(f, domain)
 end
 
 # Build expanded kernel matrix

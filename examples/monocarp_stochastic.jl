@@ -19,7 +19,7 @@ function build_kernel(params)
     s_slope = params.s_slope
 
     surv_fn(z) = (1 / (1 + exp(-(s_int + s_slope * z)))) *
-                 (1 - 1 / (1 + exp(-(f_r_int + f_r_slope * z))))
+        (1 - 1 / (1 + exp(-(f_r_int + f_r_slope * z))))
 
     growth_fn(z_prime, z) = pdf(Normal(g_int + g_slope * z, sd_g), z_prime)
 
@@ -39,9 +39,11 @@ env_sampler(t) = (s_int = 1.03 + 0.3 * randn(), s_slope = 0.19 + 0.02 * randn())
 
 # Solve
 n0 = uniform_population(domain)
-prob = IPMProblem(StochasticParameterResampled(),
+prob = IPMProblem(
+    StochasticParameterResampled(),
     build_kernel, domain, n0, (0, 500);
-    env_state = env_sampler, normalize = true)
+    env_state = env_sampler, normalize = true
+)
 
 sol = solve(prob)
 

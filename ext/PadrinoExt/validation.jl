@@ -8,16 +8,18 @@ Validation of built IPMs against PADRINO test targets.
 Validate IPM results against PADRINO test targets (expected lambda values).
 Returns a DataFrame with columns: ipm_id, species, expected_lambda, computed_lambda, matches.
 """
-function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol=0.01)
+function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol = 0.01)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
 
-    results = DataFrames.DataFrame(; ipm_id=String[],
-                                   species=String[],
-                                   expected_lambda=Union{Float64,Missing}[],
-                                   computed_lambda=Union{Float64,Missing}[],
-                                   abs_error=Union{Float64,Missing}[],
-                                   matches=Bool[])
+    results = DataFrames.DataFrame(;
+        ipm_id = String[],
+        species = String[],
+        expected_lambda = Union{Float64, Missing}[],
+        computed_lambda = Union{Float64, Missing}[],
+        abs_error = Union{Float64, Missing}[],
+        matches = Bool[]
+    )
 
     for (ipm_id, ipm) in ipms
         # Get expected lambda from metadata
@@ -49,7 +51,7 @@ function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol=0.01)
                 computed = IPM.lambda(ipm)
             end
         catch e
-            @warn "Failed to compute lambda for $ipm_id" exception=e
+            @warn "Failed to compute lambda for $ipm_id" exception = e
         end
 
         # Check match
@@ -57,13 +59,17 @@ function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol=0.01)
         matches = false
         if !ismissing(expected) && !ismissing(computed)
             abs_err = abs(expected - computed)
-            matches = isapprox(expected, computed; rtol=rtol)
+            matches = isapprox(expected, computed; rtol = rtol)
         end
 
-        push!(results,
-              (ipm_id=ipm_id, species=species,
-               expected_lambda=expected, computed_lambda=computed,
-               abs_error=abs_err, matches=matches))
+        push!(
+            results,
+            (
+                ipm_id = ipm_id, species = species,
+                expected_lambda = expected, computed_lambda = computed,
+                abs_error = abs_err, matches = matches,
+            )
+        )
     end
 
     return results

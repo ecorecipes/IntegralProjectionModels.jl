@@ -8,7 +8,7 @@ PADRINO database querying functions.
 Subset a PadrinoDB to specific IPM IDs.
 """
 function _pdb_subset(pdb::IPM.PadrinoDB, ipm_ids::Vector{String})
-    tables = Dict{String,Any}()
+    tables = Dict{String, Any}()
 
     for (tab_name, df) in pdb.tables
         if DataFrames.ncol(df) > 0 && :ipm_id in DataFrames.propertynames(df)
@@ -26,7 +26,7 @@ end
 
 Return species names from the database.
 """
-function _pdb_species(pdb::IPM.PadrinoDB; ipm_id=nothing)
+function _pdb_species(pdb::IPM.PadrinoDB; ipm_id = nothing)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return String[]
 
@@ -51,7 +51,7 @@ end
 
 Return citation information.
 """
-function _pdb_citations(pdb::IPM.PadrinoDB; ipm_id=nothing)
+function _pdb_citations(pdb::IPM.PadrinoDB; ipm_id = nothing)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
 
@@ -60,9 +60,13 @@ function _pdb_citations(pdb::IPM.PadrinoDB; ipm_id=nothing)
         md = DataFrames.subset(md, :ipm_id => x -> x .∈ Ref(ids))
     end
 
-    cols = intersect(DataFrames.propertynames(md),
-                     [:ipm_id, :species_accepted, :authors, :journal,
-                      :pub_year, :apa_citation, :doi])
+    cols = intersect(
+        DataFrames.propertynames(md),
+        [
+            :ipm_id, :species_accepted, :authors, :journal,
+            :pub_year, :apa_citation, :doi,
+        ]
+    )
     return DataFrames.select(md, cols)
 end
 
@@ -71,7 +75,7 @@ end
 
 Return values of a metadata column.
 """
-function _pdb_metadata(pdb::IPM.PadrinoDB, column::Symbol; ipm_id=nothing)
+function _pdb_metadata(pdb::IPM.PadrinoDB, column::Symbol; ipm_id = nothing)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return []
 
@@ -93,7 +97,7 @@ end
 Return test target values for validation.
 PADRINO stores lambda and other targets in the Metadata table.
 """
-function _pdb_test_targets(pdb::IPM.PadrinoDB; ipm_id=nothing)
+function _pdb_test_targets(pdb::IPM.PadrinoDB; ipm_id = nothing)
     md = _get_metadata(pdb)
     DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
 
@@ -103,8 +107,10 @@ function _pdb_test_targets(pdb::IPM.PadrinoDB; ipm_id=nothing)
     end
 
     # Test targets are typically stored as lambda values
-    target_cols = intersect(DataFrames.propertynames(md),
-                            [:ipm_id, :species_accepted, :lambda])
+    target_cols = intersect(
+        DataFrames.propertynames(md),
+        [:ipm_id, :species_accepted, :lambda]
+    )
     if !isempty(target_cols)
         return DataFrames.select(md, target_cols)
     end

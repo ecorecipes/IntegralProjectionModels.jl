@@ -78,8 +78,10 @@ function tokenize(expr::AbstractString)
         # Identifiers (including dots for R names like is.na)
         if isletter(c) || c == '_' || c == '.'
             start = i
-            while i <= n && (isletter(expr[i]) || isdigit(expr[i]) || expr[i] == '_' ||
-                             expr[i] == '.')
+            while i <= n && (
+                    isletter(expr[i]) || isdigit(expr[i]) || expr[i] == '_' ||
+                        expr[i] == '.'
+                )
                 i += 1
             end
             push!(tokens, Token(TOK_IDENT, expr[start:(i - 1)], start))
@@ -192,7 +194,7 @@ end
 struct RCall <: RExpr
     func::String
     args::Vector{RExpr}
-    kwargs::Vector{Pair{String,RExpr}}
+    kwargs::Vector{Pair{String, RExpr}}
 end
 
 struct RBinOp <: RExpr
@@ -350,7 +352,7 @@ function parse_primary(p::Parser)
         if peek(p).type == TOK_LPAREN
             advance!(p)  # consume '('
             args = RExpr[]
-            kwargs = Pair{String,RExpr}[]
+            kwargs = Pair{String, RExpr}[]
 
             if peek(p).type != TOK_RPAREN
                 _parse_call_arg!(p, args, kwargs)
@@ -367,7 +369,7 @@ function parse_primary(p::Parser)
         if peek(p).type == TOK_COLON
             advance!(p)
             right = parse_primary(p)
-            return RCall("seq", [RIdent(name), right], Pair{String,RExpr}[])
+            return RCall("seq", [RIdent(name), right], Pair{String, RExpr}[])
         end
 
         return RIdent(name)

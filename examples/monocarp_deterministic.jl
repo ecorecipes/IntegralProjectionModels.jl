@@ -17,7 +17,7 @@ domain = ContinuousDomain(0.3, 200.0, 500)
 # --- Vital rates ---
 # Survival × (1 - flowering probability)
 total_survival(z) = (1 / (1 + exp(-(s_int + s_slope * z)))) *
-                    (1 - 1 / (1 + exp(-(f_r_int + f_r_slope * z))))
+    (1 - 1 / (1 + exp(-(f_r_int + f_r_slope * z))))
 
 # Growth: Normal(g_int + g_slope * z, sd_g)
 growth(z_prime, z) = pdf(Normal(g_int + g_slope * z, sd_g), z_prime)

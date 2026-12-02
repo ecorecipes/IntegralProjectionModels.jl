@@ -19,34 +19,38 @@ A periodic (seasonal) integral projection model with `p` seasonal kernels
 - `domain::D`: State domain (`ContinuousDomain`, `ProductDomain`, or `NamedTuple` of domains)
 - `phase_names::Vector{Symbol}`: Labels for each seasonal phase
 """
-struct PeriodicIPM{K,D}
+struct PeriodicIPM{K, D}
     kernels::Vector{K}
     domain::D
     phase_names::Vector{Symbol}
 
-    function PeriodicIPM{K,D}(kernels::Vector{K}, domain::D,
-                              phase_names::Vector{Symbol}) where {K,D}
+    function PeriodicIPM{K, D}(
+            kernels::Vector{K}, domain::D,
+            phase_names::Vector{Symbol}
+        ) where {K, D}
         isempty(kernels) && throw(ArgumentError("PeriodicIPM requires at least one kernel"))
         length(phase_names) == length(kernels) ||
             throw(DimensionMismatch("phase_names length ($(length(phase_names))) must match number of phases ($(length(kernels)))"))
-        return new{K,D}(kernels, domain, phase_names)
+        return new{K, D}(kernels, domain, phase_names)
     end
 end
 
-function PeriodicIPM(kernels::AbstractVector, domain;
-                     phase_names::Vector{Symbol}=Symbol[])
+function PeriodicIPM(
+        kernels::AbstractVector, domain;
+        phase_names::Vector{Symbol} = Symbol[]
+    )
     isempty(kernels) && throw(ArgumentError("PeriodicIPM requires at least one kernel"))
     ks = collect(kernels)
     p = length(ks)
     pnames = isempty(phase_names) ? [Symbol("phase_$k") for k in 1:p] : copy(phase_names)
-    return PeriodicIPM{eltype(ks),typeof(domain)}(ks, domain, pnames)
+    return PeriodicIPM{eltype(ks), typeof(domain)}(ks, domain, pnames)
 end
 
-function PeriodicIPM(kernels::AbstractVector; phase_names::Vector{Symbol}=Symbol[])
+function PeriodicIPM(kernels::AbstractVector; phase_names::Vector{Symbol} = Symbol[])
     isempty(kernels) && throw(ArgumentError("PeriodicIPM requires at least one kernel"))
     k1 = first(kernels)
     dom = k1 isa MegaKernel ? k1.states : _kernel_domain(k1)
-    return PeriodicIPM(kernels, dom; phase_names=phase_names)
+    return PeriodicIPM(kernels, dom; phase_names = phase_names)
 end
 
 StructuredPopulationCore.period(pi::PeriodicIPM) = length(pi.kernels)
@@ -72,7 +76,7 @@ Annual monodromy matrix
 ``B_{\\text{phase}} = K_{\\text{phase}-1} \\cdots K_1 K_p \\cdots K_{\\text{phase}}``
 for one full seasonal cycle starting at `phase`.
 """
-function StructuredPopulationCore.periodic_monodromy(pi::PeriodicIPM, phase::Int=1)
+function StructuredPopulationCore.periodic_monodromy(pi::PeriodicIPM, phase::Int = 1)
     return periodic_monodromy(materialize(pi), phase)
 end
 
@@ -83,7 +87,7 @@ Periodic asymptotic growth rate: annual dominant eigenvalue
 ``\\lambda_{\\text{annual}} = \\rho(B_k)`` by default, or per-step
 ``\\lambda_{\\text{annual}}^{1/p}`` when `per_step = true`.
 """
-function StructuredPopulationCore.lambda(pi::PeriodicIPM; per_step::Bool=false)
+function StructuredPopulationCore.lambda(pi::PeriodicIPM; per_step::Bool = false)
     λ_ann = lambda(periodic_monodromy(pi, 1))
     return per_step ? λ_ann^(1.0 / period(pi)) : λ_ann
 end
@@ -163,8 +167,10 @@ end
 Project an initial population distribution `n0` through `n_steps` seasonal
 transitions of `pi`, starting at `start_phase`.
 """
-function StructuredPopulationCore.project(pi::PeriodicIPM, n0::AbstractVector, n_steps::Int;
-                                          start_phase::Int=1, normalize::Bool=false)
+function StructuredPopulationCore.project(
+        pi::PeriodicIPM, n0::AbstractVector, n_steps::Int;
+        start_phase::Int = 1, normalize::Bool = false
+    )
     p = period(pi)
     1 <= start_phase <= p ||
         throw(ArgumentError("start_phase ($start_phase) must lie in 1:$p"))

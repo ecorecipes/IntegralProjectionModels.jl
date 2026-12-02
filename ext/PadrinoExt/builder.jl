@@ -10,21 +10,21 @@ IPMProblem objects for all supported model types.
 
 Build an IPMProblem from a PadrinoModel, dispatching on model type.
 """
-function build_ipm(pm::IPM.PadrinoModel; tspan=(0, 100))
+function build_ipm(pm::IPM.PadrinoModel; tspan = (0, 100))
     mtype = _determine_model_type(pm)
 
     if mtype.sim_gen == "simple" && mtype.di_dd == "di" && mtype.det_stoch == "det" &&
-       mtype.has_par_sets
+            mtype.has_par_sets
         return _build_det_par_sets(pm, tspan, mtype)
     elseif mtype.sim_gen == "simple" && mtype.di_dd == "di" && mtype.det_stoch == "det"
         return _build_simple_di_det(pm, tspan)
     elseif mtype.sim_gen == "simple" && mtype.di_dd == "dd" && mtype.det_stoch == "det"
         return _build_simple_dd_det(pm, tspan)
     elseif mtype.sim_gen == "simple" && mtype.det_stoch == "stoch" &&
-           mtype.kern_param == "kern"
+            mtype.kern_param == "kern"
         return _build_stoch_kern(pm, tspan, mtype)
     elseif mtype.sim_gen == "simple" && mtype.det_stoch == "stoch" &&
-           mtype.kern_param == "param"
+            mtype.kern_param == "param"
         return _build_stoch_param(pm, tspan, mtype)
     elseif mtype.sim_gen == "general" && mtype.det_stoch == "det"
         return _build_general_det(pm, tspan, mtype)
@@ -58,8 +58,10 @@ function _determine_model_type(pm::IPM.PadrinoModel)
     # Stochasticity: only environmental variables trigger stochastic classification.
     # par_set_indices alone means deterministic expansion (matching R's default behavior).
     has_env = !isempty(pm.environmental_variables)
-    has_par_sets = any(psi -> !(get(psi, :vr_expr_name, "") in ("age", "max_age")),
-                       pm.par_set_indices)
+    has_par_sets = any(
+        psi -> !(get(psi, :vr_expr_name, "") in ("age", "max_age")),
+        pm.par_set_indices
+    )
 
     if has_env
         det_stoch = "stoch"
@@ -127,17 +129,23 @@ function _build_simple_di_det(pm::IPM.PadrinoModel, tspan)
 
         if eviction == "discrete_extrema" && family == "CC"
             # Proper discrete_extrema: apply correction to the distribution component
-            K_mat = _build_kernel_with_discrete_extrema(kern_rhs, kern_vrs, pm, kern_id,
-                                                        state_vars, domain)
+            K_mat = _build_kernel_with_discrete_extrema(
+                kern_rhs, kern_vrs, pm, kern_id,
+                state_vars, domain
+            )
         elseif eviction == "truncated_distributions"
             # Wrap distribution calls in Truncated(dist, L, U)
             apply_truncation_to_vrs!(kern_vrs, Float64(domain.lower), Float64(domain.upper))
-            kern_fn, vec_fn = build_kernel_functions(kern_rhs, kern_vrs, state_vars,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                kern_rhs, kern_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
         else
-            kern_fn, vec_fn = build_kernel_functions(kern_rhs, kern_vrs, state_vars,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                kern_rhs, kern_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
         end
 
@@ -160,12 +168,16 @@ function _build_simple_dd_det(pm::IPM.PadrinoModel, tspan)
     # For DD models, we build a function that creates kernel from current pop state
     vr_exprs = compile_vital_rates(pm.vital_rates, state_vars)
 
-    kernel_specs = [(ks, let r = _extract_formula_rhs(ks[:formula])
-                         r === nothing ? nothing : _sanitize_formula(r)
-                     end,
-                     get(ks, :model_family, "CC"))
-                    for ks in pm.kernels
-                    if get(ks, :model_family, "CC") ∉ ("iteration_procedure", "IPM")]
+    kernel_specs = [
+        (
+            ks, let r = _extract_formula_rhs(ks[:formula])
+                r === nothing ? nothing : _sanitize_formula(r)
+            end,
+            get(ks, :model_family, "CC"),
+        )
+            for ks in pm.kernels
+            if get(ks, :model_family, "CC") ∉ ("iteration_procedure", "IPM")
+    ]
 
     function dd_kernel_fn(n_t, t, p)
         K_total = zeros(Float64, domain.n_meshpoints, domain.n_meshpoints)
@@ -173,8 +185,10 @@ function _build_simple_dd_det(pm::IPM.PadrinoModel, tspan)
             kern_rhs === nothing && continue
             rhs = family == "CC" ? _remove_dz(kern_rhs, state_vars) : kern_rhs
             kern_vrs = _filter_vital_rates_for_kernel(pm, ks[:kernel_id], state_vars)
-            kern_fn, vec_fn = build_kernel_functions(rhs, kern_vrs, state_vars,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                rhs, kern_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
             K_total .+= K_mat
         end
@@ -212,9 +226,13 @@ function _build_det_par_sets(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     # Filter out dropped level combinations
     if !isempty(drop_levels)
         combos = filter(combos) do combo
-            combo_str = join([(val isa Number && isinteger(val)) ? string(Int(val)) :
-                              string(val)
-                              for val in combo], "_")
+            combo_str = join(
+                [
+                    (val isa Number && isinteger(val)) ? string(Int(val)) :
+                        string(val)
+                        for val in combo
+                ], "_"
+            )
             return combo_str ∉ drop_levels
         end
     end
@@ -223,7 +241,7 @@ function _build_det_par_sets(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     combo = combos[1]
 
     # Create substitution map
-    subs = Dict{String,String}()
+    subs = Dict{String, String}()
     for (i, var_name) in enumerate(idx_vars)
         val = combo[i]
         subs[var_name] = (val isa Number && isinteger(val)) ? string(Int(val)) : string(val)
@@ -271,17 +289,25 @@ function _build_det_par_sets(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
         eviction = _get_eviction_type(pm, kern_id)
 
         if eviction == "discrete_extrema" && family == "CC"
-            K_mat = _build_kernel_with_discrete_extrema_resolved(resolved_rhs, resolved_vrs,
-                                                                 pm, state_vars, domain)
+            K_mat = _build_kernel_with_discrete_extrema_resolved(
+                resolved_rhs, resolved_vrs,
+                pm, state_vars, domain
+            )
         elseif eviction == "truncated_distributions"
-            apply_truncation_to_vrs!(resolved_vrs, Float64(domain.lower),
-                                     Float64(domain.upper))
-            kern_fn, vec_fn = build_kernel_functions(resolved_rhs, resolved_vrs, state_vars,
-                                                     pm.parameters)
+            apply_truncation_to_vrs!(
+                resolved_vrs, Float64(domain.lower),
+                Float64(domain.upper)
+            )
+            kern_fn, vec_fn = build_kernel_functions(
+                resolved_rhs, resolved_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
         else
-            kern_fn, vec_fn = build_kernel_functions(resolved_rhs, resolved_vrs, state_vars,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                resolved_rhs, resolved_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
         end
 
@@ -316,9 +342,13 @@ function _build_stoch_kern(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     if !isempty(drop_levels)
         combos = filter(combos) do combo
             # Build the combo string (e.g., "2200_novel")
-            combo_str = join([(val isa Number && isinteger(val)) ? string(Int(val)) :
-                              string(val)
-                              for val in combo], "_")
+            combo_str = join(
+                [
+                    (val isa Number && isinteger(val)) ? string(Int(val)) :
+                        string(val)
+                        for val in combo
+                ], "_"
+            )
             return combo_str ∉ drop_levels
         end
     end
@@ -328,12 +358,12 @@ function _build_stoch_kern(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
 
     for combo in combos
         # Create substitution map: index_var_name => index_value
-        subs = Dict{String,String}()
+        subs = Dict{String, String}()
         for (i, var_name) in enumerate(idx_vars)
             val = combo[i]
             # Format integer-valued floats without decimal (1400.0 → "1400")
             subs[var_name] = (val isa Number && isinteger(val)) ? string(Int(val)) :
-                             string(val)
+                string(val)
         end
 
         # Build the set of resolved kernel IDs for this combination
@@ -375,8 +405,10 @@ function _build_stoch_kern(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
             # Substitute index vars in kernel formula too
             resolved_rhs = _substitute_indices(kern_rhs, subs)
 
-            kern_fn, vec_fn = build_kernel_functions(resolved_rhs, resolved_vrs, state_vars,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                resolved_rhs, resolved_vrs, state_vars,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, domain, family)
             K_total .+= K_mat
         end
@@ -386,8 +418,10 @@ function _build_stoch_kern(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
 
     kernels = [IPM.MatrixKernel(K) for K in kernel_matrices]
     n0 = IPM.uniform_population(domain)
-    return IPM.IPMProblem(IPM.StochasticKernelResampled(), kernels, domain, n0, tspan;
-                          normalize=true)
+    return IPM.IPMProblem(
+        IPM.StochasticKernelResampled(), kernels, domain, n0, tspan;
+        normalize = true
+    )
 end
 
 # --- Stochastic parameter-resampled ---
@@ -439,9 +473,11 @@ function _build_stoch_param(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     end
 
     n0 = IPM.uniform_population(domain)
-    return IPM.IPMProblem(IPM.StochasticParameterResampled(),
-                          param_kernel_builder, domain, n0, tspan;
-                          env_state=env_sampler, normalize=true)
+    return IPM.IPMProblem(
+        IPM.StochasticParameterResampled(),
+        param_kernel_builder, domain, n0, tspan;
+        env_state = env_sampler, normalize = true
+    )
 end
 
 # --- General (multi-state) models ---
@@ -451,7 +487,7 @@ function _build_general_det(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     discrete_vars = _get_discrete_state_vars(pm)
 
     # Build domains for each state variable
-    domains = Dict{Symbol,Any}()
+    domains = Dict{Symbol, Any}()
     for sv in state_vars
         domains[Symbol(sv)] = _build_domain(pm, sv)
     end
@@ -463,7 +499,7 @@ function _build_general_det(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
     states_nt = NamedTuple(domains)
 
     # Build kernel matrices for each kernel block
-    kernel_dict = Dict{Tuple{Symbol,Symbol},IPM.AbstractIPMKernel}()
+    kernel_dict = Dict{Tuple{Symbol, Symbol}, IPM.AbstractIPMKernel}()
 
     for kern_spec in pm.kernels
         family = get(kern_spec, :model_family, "CC")
@@ -488,10 +524,12 @@ function _build_general_det(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
         # For general models, don't remove d_z from CC kernels
         # (ipmr keeps d_z for general models)
         if family == "CC" && haskey(domains, from_state) &&
-           domains[from_state] isa IPM.ContinuousDomain
+                domains[from_state] isa IPM.ContinuousDomain
             dom = domains[from_state]
-            kern_fn, vec_fn = build_kernel_functions(kern_rhs, kern_vrs, all_state_names,
-                                                     pm.parameters)
+            kern_fn, vec_fn = build_kernel_functions(
+                kern_rhs, kern_vrs, all_state_names,
+                pm.parameters
+            )
             K_mat = build_kernel_matrix(kern_fn, vec_fn, dom, family)
             kernel_dict[(from_state, to_state)] = IPM.MatrixKernel(K_mat)
         elseif family in ("CD", "DC", "DD")
@@ -501,8 +539,10 @@ function _build_general_det(pm::IPM.PadrinoModel, tspan, mtype::ModelTypeInfo)
             # Build with the appropriate domain (use target domain for row dim)
             if haskey(domains, to_state) && domains[to_state] isa IPM.ContinuousDomain
                 dom = domains[to_state]
-                kern_fn, vec_fn = build_kernel_functions(kern_rhs, kern_vrs,
-                                                         all_state_names, pm.parameters)
+                kern_fn, vec_fn = build_kernel_functions(
+                    kern_rhs, kern_vrs,
+                    all_state_names, pm.parameters
+                )
                 K_mat = build_kernel_matrix(kern_fn, vec_fn, dom, family)
                 kernel_dict[(from_state, to_state)] = IPM.MatrixKernel(K_mat)
             else
@@ -582,16 +622,18 @@ function _state_size(domains, state::Symbol)
 end
 
 function _extract_formula_rhs(formula::AbstractString)
-    parts = split(formula, "="; limit=2)
+    parts = split(formula, "="; limit = 2)
     length(parts) == 2 || return nothing
     rhs = strip(parts[2])
     isempty(rhs) && return nothing
     return rhs
 end
 
-function _filter_vital_rates_for_kernel(pm::IPM.PadrinoModel, kernel_id::AbstractString,
-                                        state_vars::Vector{String})
-    compiled = Dict{String,Any}()
+function _filter_vital_rates_for_kernel(
+        pm::IPM.PadrinoModel, kernel_id::AbstractString,
+        state_vars::Vector{String}
+    )
+    compiled = Dict{String, Any}()
     for vr in pm.vital_rates
         # Check if this vital rate belongs to this kernel
         kr_ids = [string(k) for k in vr[:kernel_ids]]
@@ -607,7 +649,7 @@ function _filter_vital_rates_for_kernel(pm::IPM.PadrinoModel, kernel_id::Abstrac
         # Sanitize dots in the formula (R names like grow.int → grow_int)
         formula = _sanitize_formula(formula)
 
-        parts = split(formula, "="; limit=2)
+        parts = split(formula, "="; limit = 2)
         length(parts) == 2 || continue
         rhs = strip(parts[2])
 
@@ -652,7 +694,7 @@ function _get_eviction_type(pm::IPM.PadrinoModel, kernel_id::AbstractString)
 end
 
 function _parse_par_set_indices(pm::IPM.PadrinoModel)
-    result = Dict{String,Vector{Any}}()
+    result = Dict{String, Vector{Any}}()
     drop_levels = Set{String}()
 
     for psi in pm.par_set_indices
@@ -704,7 +746,7 @@ function _parse_par_set_indices(pm::IPM.PadrinoModel)
                 end
             end
         catch e
-            @warn "Failed to parse par_set_index range" range_str exception=e
+            @warn "Failed to parse par_set_index range" range_str exception = e
         end
     end
 
@@ -719,7 +761,7 @@ Extracts template kernel IDs from par_set_indices (e.g., "K_sp; P_sp; F_sp"),
 resolves them with the substitution map (sp→1 gives "K_1; P_1; F_1"),
 and returns the set of valid IDs.
 """
-function _resolved_kernel_ids_for_combo(pm::IPM.PadrinoModel, subs::Dict{String,String})
+function _resolved_kernel_ids_for_combo(pm::IPM.PadrinoModel, subs::Dict{String, String})
     valid = Set{String}()
     for psi in pm.par_set_indices
         kid_str = get(psi, :kernel_id, "")
@@ -739,11 +781,13 @@ Like _build_kernel_with_discrete_extrema but works with already-resolved VRs
 (index variables already substituted). Finds the Substituted distribution
 component from the resolved vital rates dict rather than from pm.vital_rates.
 """
-function _build_kernel_with_discrete_extrema_resolved(kern_rhs::AbstractString,
-                                                      resolved_vrs::Dict{String,Any},
-                                                      pm::IPM.PadrinoModel,
-                                                      state_vars::Vector{String},
-                                                      domain::IPM.ContinuousDomain)
+function _build_kernel_with_discrete_extrema_resolved(
+        kern_rhs::AbstractString,
+        resolved_vrs::Dict{String, Any},
+        pm::IPM.PadrinoModel,
+        state_vars::Vector{String},
+        domain::IPM.ContinuousDomain
+    )
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -766,20 +810,22 @@ function _build_kernel_with_discrete_extrema_resolved(kern_rhs::AbstractString,
 
     # Build scalar function: everything except the distribution
     scalar_rhs = replace(kern_rhs, Regex("\\b" * dist_vr_name * "\\b") => "1.0")
-    scalar_vrs = Dict{String,Any}(k => v for (k, v) in resolved_vrs if k != dist_vr_name)
+    scalar_vrs = Dict{String, Any}(k => v for (k, v) in resolved_vrs if k != dist_vr_name)
     scalar_fn = build_kernel_function(scalar_rhs, scalar_vrs, state_vars, pm.parameters)
 
     # Build distribution function
-    dist_vrs = Dict{String,Any}()
+    dist_vrs = Dict{String, Any}()
     dist_vrs[dist_vr_name] = resolved_vrs[dist_vr_name]
     for (name, expr) in resolved_vrs
         if name != dist_vr_name &&
-           _expr_references(resolved_vrs[dist_vr_name], Symbol(name))
+                _expr_references(resolved_vrs[dist_vr_name], Symbol(name))
             dist_vrs[name] = expr
         end
     end
-    dist_fn, dist_vec_fn = build_kernel_functions(dist_vr_name, dist_vrs, state_vars,
-                                                  pm.parameters)
+    dist_fn, dist_vec_fn = build_kernel_functions(
+        dist_vr_name, dist_vrs, state_vars,
+        pm.parameters
+    )
 
     # Build distribution matrix using vectorized evaluation when possible
     D = _build_matrix_vectorized_or_scalar(dist_fn, dist_vec_fn, z, h, m)
@@ -816,14 +862,16 @@ end
 
 Try interpreted vectorized evaluation first, then compiled vectorized, then scalar loop.
 """
-function _build_matrix_vectorized_or_scalar(scalar_fn, vec_fn, z::Vector{Float64},
-                                            h::Float64, m::Int)
+function _build_matrix_vectorized_or_scalar(
+        scalar_fn, vec_fn, z::Vector{Float64},
+        h::Float64, m::Int
+    )
     # Path 1: Interpreted vectorized evaluation
     if scalar_fn isa Expr
         try
             z_new = reshape(z, :, 1)
             z_src = reshape(z, 1, :)
-            env = Dict{Symbol,Any}(:z_new => z_new, :z => z_src, :h => h)
+            env = Dict{Symbol, Any}(:z_new => z_new, :z => z_src, :h => h)
             K = _eval_vectorized(scalar_fn, env)
             K = convert(Matrix{Float64}, K)
             if size(K) == (m, m)
@@ -896,7 +944,7 @@ E.g., with subs = {"yr" => "2014", "pl" => "1"}:
   - We add "s_yearan_yr" => params["s_yearan_2014"]
   - "s_ptran_pl" => params["s_ptran_1"]
 """
-function _resolve_indexed_params(params::Dict{String,Float64}, subs::Dict{String,String})
+function _resolve_indexed_params(params::Dict{String, Float64}, subs::Dict{String, String})
     resolved = copy(params)
 
     # For each index variable, find parameters that match the pattern
@@ -924,8 +972,8 @@ end
 Resolve index variable references in compiled vital rate expressions.
 Substitutes Symbol names like :s_yearan_yr → :s_yearan_2014.
 """
-function _resolve_indexed_vrs(vrs::Dict{String,Any}, subs::Dict{String,String})
-    result = Dict{String,Any}()
+function _resolve_indexed_vrs(vrs::Dict{String, Any}, subs::Dict{String, String})
+    result = Dict{String, Any}()
     for (name, expr) in vrs
         # Substitute index variables in the expression
         new_expr = _substitute_expr_indices(expr, subs)
@@ -942,7 +990,7 @@ end
 Replace index variable names with their values in a string.
 E.g., "s_yearan_yr" with subs={"yr"=>"2014"} → "s_yearan_2014"
 """
-function _substitute_indices(s::AbstractString, subs::Dict{String,String})
+function _substitute_indices(s::AbstractString, subs::Dict{String, String})
     result = string(s)
     for (idx_var, idx_val) in subs
         result = replace(result, "_$(idx_var)" => "_$(idx_val)")
@@ -955,7 +1003,7 @@ end
 
 Recursively substitute index variables in a Julia expression.
 """
-function _substitute_expr_indices(expr::Expr, subs::Dict{String,String})
+function _substitute_expr_indices(expr::Expr, subs::Dict{String, String})
     new_args = Any[]
     for arg in expr.args
         push!(new_args, _substitute_expr_indices(arg, subs))
@@ -963,13 +1011,13 @@ function _substitute_expr_indices(expr::Expr, subs::Dict{String,String})
     return Expr(expr.head, new_args...)
 end
 
-function _substitute_expr_indices(sym::Symbol, subs::Dict{String,String})
+function _substitute_expr_indices(sym::Symbol, subs::Dict{String, String})
     s = String(sym)
     new_s = _substitute_indices(s, subs)
     return new_s == s ? sym : Symbol(new_s)
 end
 
-function _substitute_expr_indices(x, subs::Dict{String,String})
+function _substitute_expr_indices(x, subs::Dict{String, String})
     return x  # numbers, strings, etc.
 end
 
@@ -985,12 +1033,14 @@ The approach:
 3. Build the scalar part from remaining vital rates + parameters
 4. Combine: K[i,j] = scalar(z_j) * corrected_dist[i,j] * h
 """
-function _build_kernel_with_discrete_extrema(kern_rhs::AbstractString,
-                                             kern_vrs::Dict{String,Any},
-                                             pm::IPM.PadrinoModel,
-                                             kern_id::AbstractString,
-                                             state_vars::Vector{String},
-                                             domain::IPM.ContinuousDomain)
+function _build_kernel_with_discrete_extrema(
+        kern_rhs::AbstractString,
+        kern_vrs::Dict{String, Any},
+        pm::IPM.PadrinoModel,
+        kern_id::AbstractString,
+        state_vars::Vector{String},
+        domain::IPM.ContinuousDomain
+    )
     z = IPM.meshpoints(domain)
     h = IPM.step_size(domain)
     m = length(z)
@@ -1016,7 +1066,7 @@ function _build_kernel_with_discrete_extrema(kern_rhs::AbstractString,
     # Build scalar function: everything in the kernel except the distribution
     # Replace the distribution name with 1.0 in the kernel formula
     scalar_rhs = replace(kern_rhs, Regex("\\b" * dist_vr_name * "\\b") => "1.0")
-    scalar_vrs = Dict{String,Any}(k => v for (k, v) in kern_vrs if k != dist_vr_name)
+    scalar_vrs = Dict{String, Any}(k => v for (k, v) in kern_vrs if k != dist_vr_name)
     # Also remove vital rates that are dependencies of the distribution only
     # (but keep vital rates that the scalar part also needs)
 
@@ -1024,7 +1074,7 @@ function _build_kernel_with_discrete_extrema(kern_rhs::AbstractString,
     scalar_fn = build_kernel_function(scalar_rhs, scalar_vrs, state_vars, pm.parameters)
 
     # Build the distribution function
-    dist_vrs = Dict{String,Any}()
+    dist_vrs = Dict{String, Any}()
     dist_vrs[dist_vr_name] = kern_vrs[dist_vr_name]
     # Include dependencies of the distribution vital rate
     for (name, expr) in kern_vrs
@@ -1032,8 +1082,10 @@ function _build_kernel_with_discrete_extrema(kern_rhs::AbstractString,
             dist_vrs[name] = expr
         end
     end
-    dist_fn, dist_vec_fn = build_kernel_functions(dist_vr_name, dist_vrs, state_vars,
-                                                  pm.parameters)
+    dist_fn, dist_vec_fn = build_kernel_functions(
+        dist_vr_name, dist_vrs, state_vars,
+        pm.parameters
+    )
 
     # Build distribution matrix using vectorized evaluation when possible
     D = _build_matrix_vectorized_or_scalar(dist_fn, dist_vec_fn, z, h, m)

@@ -9,90 +9,135 @@ function mappings.
 # --- Distribution mapping ---
 
 # PADRINO distribution name → (Julia Distributions.jl type, parameter names for PDF)
-const PADRINO_DISTRIBUTIONS = Dict{String,Tuple{String,Vector{String}}}("Norm" =>
-                                                                            ("Normal",
-                                                                             ["mu", "sd"]),
-                                                                        "Lognorm" =>
-                                                                            ("LogNormal",
-                                                                             ["meanlog",
-                                                                              "sdlog"]),
-                                                                        "Gamma" =>
-                                                                            ("Gamma",
-                                                                             ["shape",
-                                                                              "rate"]),
-                                                                        "Beta" => ("Beta",
-                                                                                   ["shape1",
-                                                                                    "shape2"]),
-                                                                        "Expo" =>
-                                                                            ("Exponential",
-                                                                             ["rate"]),
-                                                                        "Unif" =>
-                                                                            ("Uniform",
-                                                                             ["min", "max"]),
-                                                                        "Cauchy" =>
-                                                                            ("Cauchy",
-                                                                             ["location",
-                                                                              "scale"]),
-                                                                        "Weib" =>
-                                                                            ("Weibull",
-                                                                             ["shape",
-                                                                              "scale"]),
-                                                                        "Pois" =>
-                                                                            ("Poisson",
-                                                                             ["lambda"]),
-                                                                        "Binom" =>
-                                                                            ("Binomial",
-                                                                             ["size",
-                                                                              "prob"]),
-                                                                        "Bernoulli" =>
-                                                                            ("Bernoulli",
-                                                                             ["prob"]),
-                                                                        "Negbin" =>
-                                                                            ("NegativeBinomial",
-                                                                             ["size",
-                                                                              "prob"]))
+const PADRINO_DISTRIBUTIONS = Dict{String, Tuple{String, Vector{String}}}(
+    "Norm" =>
+        (
+        "Normal",
+        ["mu", "sd"],
+    ),
+    "Lognorm" =>
+        (
+        "LogNormal",
+        [
+            "meanlog",
+            "sdlog",
+        ],
+    ),
+    "Gamma" =>
+        (
+        "Gamma",
+        [
+            "shape",
+            "rate",
+        ],
+    ),
+    "Beta" => (
+        "Beta",
+        [
+            "shape1",
+            "shape2",
+        ],
+    ),
+    "Expo" =>
+        (
+        "Exponential",
+        ["rate"],
+    ),
+    "Unif" =>
+        (
+        "Uniform",
+        ["min", "max"],
+    ),
+    "Cauchy" =>
+        (
+        "Cauchy",
+        [
+            "location",
+            "scale",
+        ],
+    ),
+    "Weib" =>
+        (
+        "Weibull",
+        [
+            "shape",
+            "scale",
+        ],
+    ),
+    "Pois" =>
+        (
+        "Poisson",
+        ["lambda"],
+    ),
+    "Binom" =>
+        (
+        "Binomial",
+        [
+            "size",
+            "prob",
+        ],
+    ),
+    "Bernoulli" =>
+        (
+        "Bernoulli",
+        ["prob"],
+    ),
+    "Negbin" =>
+        (
+        "NegativeBinomial",
+        [
+            "size",
+            "prob",
+        ],
+    )
+)
 
 # Truncated distribution mapping
-const PADRINO_TRUNCATED_DISTRIBUTIONS = Dict{String,String}("TNorm" => "Normal",
-                                                            "TLognorm" => "LogNormal",
-                                                            "TGamma" => "Gamma",
-                                                            "TBeta" => "Beta",
-                                                            "TExpo" => "Exponential",
-                                                            "TCauchy" => "Cauchy",
-                                                            "TWeib" => "Weibull")
+const PADRINO_TRUNCATED_DISTRIBUTIONS = Dict{String, String}(
+    "TNorm" => "Normal",
+    "TLognorm" => "LogNormal",
+    "TGamma" => "Gamma",
+    "TBeta" => "Beta",
+    "TExpo" => "Exponential",
+    "TCauchy" => "Cauchy",
+    "TWeib" => "Weibull"
+)
 
 # R function → Julia function mapping
-const R_FUNCTION_MAP = Dict{String,String}("exp" => "exp",
-                                           "log" => "log",
-                                           "log10" => "log10",
-                                           "sqrt" => "sqrt",
-                                           "abs" => "abs",
-                                           "sin" => "sin",
-                                           "cos" => "cos",
-                                           "tan" => "tan",
-                                           "asin" => "asin",
-                                           "acos" => "acos",
-                                           "atan" => "atan",
-                                           "ceiling" => "ceil",
-                                           "floor" => "floor",
-                                           "round" => "round",
-                                           "max" => "_r_max",
-                                           "min" => "_r_min",
-                                           "sum" => "sum",
-                                           "prod" => "prod",
-                                           "mean" => "mean",
-                                           "pi" => "pi",
-                                           "Inf" => "Inf",
-                                           "TRUE" => "true",
-                                           "FALSE" => "false",
-                                           "T" => "true",
-                                           "F" => "false",
-                                           "NA" => "NaN")
+const R_FUNCTION_MAP = Dict{String, String}(
+    "exp" => "exp",
+    "log" => "log",
+    "log10" => "log10",
+    "sqrt" => "sqrt",
+    "abs" => "abs",
+    "sin" => "sin",
+    "cos" => "cos",
+    "tan" => "tan",
+    "asin" => "asin",
+    "acos" => "acos",
+    "atan" => "atan",
+    "ceiling" => "ceil",
+    "floor" => "floor",
+    "round" => "round",
+    "max" => "_r_max",
+    "min" => "_r_min",
+    "sum" => "sum",
+    "prod" => "prod",
+    "mean" => "mean",
+    "pi" => "pi",
+    "Inf" => "Inf",
+    "TRUE" => "true",
+    "FALSE" => "false",
+    "T" => "true",
+    "F" => "false",
+    "NA" => "NaN"
+)
 
 # State variable suffix mapping: PADRINO uses _1 (source) and _2 (target)
-const STATE_VAR_SUFFIXES = Dict{String,Symbol}("_1" => :z,        # source state
-                                               "_2" => :z_new,    # target state
-                                               )
+const STATE_VAR_SUFFIXES = Dict{String, Symbol}(
+    "_1" => :z,        # source state
+    "_2" => :z_new,    # target state
+)
 
 """
     translate_rexpr(expr::RExpr, state_vars::Vector{String}) -> Expr
@@ -239,8 +284,10 @@ function translate_rexpr(expr::RCall, state_vars::Vector{String})
 
     if func == "dexp"
         if length(args) >= 2
-            return Expr(:call, :pdf, Expr(:call, :Exponential, Expr(:call, :/, 1, args[2])),
-                        args[1])
+            return Expr(
+                :call, :pdf, Expr(:call, :Exponential, Expr(:call, :/, 1, args[2])),
+                args[1]
+            )
         end
     end
 
@@ -278,10 +325,14 @@ function translate_rexpr(expr::RCall, state_vars::Vector{String})
         # Kronecker delta: kronecker(x, y) → 1.0 when |x - y| ≤ h/2, else 0.0
         # h is available in scope from the kernel function signature
         if length(args) >= 2
-            return Expr(:if,
-                        Expr(:call, :<=,
-                             Expr(:call, :abs, Expr(:call, :-, args[1], args[2])),
-                             Expr(:call, :/, :h, 2)), 1.0, 0.0)
+            return Expr(
+                :if,
+                Expr(
+                    :call, :<=,
+                    Expr(:call, :abs, Expr(:call, :-, args[1], args[2])),
+                    Expr(:call, :/, :h, 2)
+                ), 1.0, 0.0
+            )
         end
     end
 
@@ -344,8 +395,10 @@ end
 
 Translate a truncated PADRINO distribution call.
 """
-function _translate_truncated_distribution(dist_name::String, call::RCall,
-                                           state_vars::Vector{String})
+function _translate_truncated_distribution(
+        dist_name::String, call::RCall,
+        state_vars::Vector{String}
+    )
     base_dist_name = PADRINO_TRUNCATED_DISTRIBUTIONS[dist_name]
     args = [translate_rexpr(a, state_vars) for a in call.args]
 
@@ -355,7 +408,7 @@ function _translate_truncated_distribution(dist_name::String, call::RCall,
     end
 
     # Last two args are truncation bounds
-    lower_bound = args[end-1]
+    lower_bound = args[end - 1]
     upper_bound = args[end]
     dist_args = args[1:(end - 2)]
 
@@ -372,59 +425,107 @@ end
 # --- Random variate generation for environmental variables ---
 
 # PADRINO distribution name → (Julia rand function expression)
-const PADRINO_RAND_DISTRIBUTIONS = Dict{String,Tuple{String,Vector{String}}}("Norm" =>
-                                                                                 ("Normal",
-                                                                                  ["mean",
-                                                                                   "sd"]),
-                                                                             "Lognorm" =>
-                                                                                 ("LogNormal",
-                                                                                  ["meanlog",
-                                                                                   "sdlog"]),
-                                                                             "Gamma" =>
-                                                                                 ("Gamma",
-                                                                                  ["shape",
-                                                                                   "rate"]),
-                                                                             "Beta" =>
-                                                                                 ("Beta",
-                                                                                  ["shape1",
-                                                                                   "shape2"]),
-                                                                             "Expo" =>
-                                                                                 ("Exponential",
-                                                                                  ["rate"]),
-                                                                             "Unif" =>
-                                                                                 ("Uniform",
-                                                                                  ["min",
-                                                                                   "max"]),
-                                                                             "Cauchy" =>
-                                                                                 ("Cauchy",
-                                                                                  ["location",
-                                                                                   "scale"]),
-                                                                             "Weib" =>
-                                                                                 ("Weibull",
-                                                                                  ["shape",
-                                                                                   "scale"]),
-                                                                             "Pois" =>
-                                                                                 ("Poisson",
-                                                                                  ["lambda"]),
-                                                                             "Binom" =>
-                                                                                 ("Binomial",
-                                                                                  ["size",
-                                                                                   "prob"]),
-                                                                             "sample" =>
-                                                                                 ("_sample",
-                                                                                  ["x"]),
-                                                                             "TNorm" =>
-                                                                                 ("Normal",
-                                                                                  ["mean",
-                                                                                   "sd",
-                                                                                   "a",
-                                                                                   "b"]),
-                                                                             "TLognorm" =>
-                                                                                 ("LogNormal",
-                                                                                  ["meanlog",
-                                                                                   "sdlog",
-                                                                                   "a",
-                                                                                   "b"]))
+const PADRINO_RAND_DISTRIBUTIONS = Dict{String, Tuple{String, Vector{String}}}(
+    "Norm" =>
+        (
+        "Normal",
+        [
+            "mean",
+            "sd",
+        ],
+    ),
+    "Lognorm" =>
+        (
+        "LogNormal",
+        [
+            "meanlog",
+            "sdlog",
+        ],
+    ),
+    "Gamma" =>
+        (
+        "Gamma",
+        [
+            "shape",
+            "rate",
+        ],
+    ),
+    "Beta" =>
+        (
+        "Beta",
+        [
+            "shape1",
+            "shape2",
+        ],
+    ),
+    "Expo" =>
+        (
+        "Exponential",
+        ["rate"],
+    ),
+    "Unif" =>
+        (
+        "Uniform",
+        [
+            "min",
+            "max",
+        ],
+    ),
+    "Cauchy" =>
+        (
+        "Cauchy",
+        [
+            "location",
+            "scale",
+        ],
+    ),
+    "Weib" =>
+        (
+        "Weibull",
+        [
+            "shape",
+            "scale",
+        ],
+    ),
+    "Pois" =>
+        (
+        "Poisson",
+        ["lambda"],
+    ),
+    "Binom" =>
+        (
+        "Binomial",
+        [
+            "size",
+            "prob",
+        ],
+    ),
+    "sample" =>
+        (
+        "_sample",
+        ["x"],
+    ),
+    "TNorm" =>
+        (
+        "Normal",
+        [
+            "mean",
+            "sd",
+            "a",
+            "b",
+        ],
+    ),
+    "TLognorm" =>
+        (
+        "LogNormal",
+        [
+            "meanlog",
+            "sdlog",
+            "a",
+            "b",
+        ],
+    )
+)
 
 """
     translate_env_function(env_func_str, env_vars_data) -> Expr
@@ -449,7 +550,7 @@ function _translate_env_rexpr(expr::RCall, state_vars::Vector{String})
             # Truncated: last two args are bounds
             if length(args) >= 3
                 dist_args = args[1:(end - 2)]
-                lower = args[end-1]
+                lower = args[end - 1]
                 upper = args[end]
                 base = _make_dist_expr(julia_dist, _inv_trunc_name(func), dist_args)
                 dist_expr = Expr(:call, :Truncated, base, lower, upper)
@@ -460,8 +561,10 @@ function _translate_env_rexpr(expr::RCall, state_vars::Vector{String})
         if func == "Expo"
             dist_expr = Expr(:call, Symbol(julia_dist), Expr(:call, :/, 1, args[1]))
         elseif func == "Gamma" && length(args) >= 2
-            dist_expr = Expr(:call, Symbol(julia_dist), args[1],
-                             Expr(:call, :/, 1, args[2]))
+            dist_expr = Expr(
+                :call, Symbol(julia_dist), args[1],
+                Expr(:call, :/, 1, args[2])
+            )
         elseif func == "sample"
             return Expr(:call, :rand, args[1])
         else

@@ -20,37 +20,37 @@ using EcologicalInterfaces: EcologicalInterfaces
 # Functions shared across the stack are extended here rather than redefined, so that their
 # names stay usable when several packages are loaded together.
 import StructuredPopulationCore: left_kan_extension, right_kan_extension, stratify, coarsen,
-                                 compose_from_uwd, demographic_ensemble, to_discrete_problem
+    compose_from_uwd, demographic_ensemble, to_discrete_problem
 import StructuredPopulationCore: net_repro_rate, period, periodic_monodromy, project,
-                                 stochastic_growth_rate, quasi_extinction, ltre,
-                                 ltre_random, stochastic_ltre,
-                                 sna_ltre, exact_ltre
+    stochastic_growth_rate, quasi_extinction, ltre,
+    ltre_random, stochastic_ltre,
+    sna_ltre, exact_ltre
 import StructuredPopulationCore: first_step_amplification, attenuation_envelope,
-                                 first_step_attenuation, max_attenuation, upper_inertia,
-                                 lower_inertia,
-                                 case_attenuation, case_inertia, transient_summary
+    first_step_attenuation, max_attenuation, upper_inertia,
+    lower_inertia,
+    case_attenuation, case_inertia, transient_summary
 import StructuredPopulationCore: _periodic_phase_sensitivity, _periodic_phase_elasticity,
-                                 _demographic_effective_size
+    _demographic_effective_size
 import SciMLBase: remake
 # The coupled-system data layer and its stepping engine are shared with
 # MatrixProjectionModels.jl and live, unexported, in StructuredPopulationCore. They are
 # imported here, extended where IPMs need it, and their public names exported below.
 import StructuredPopulationCore: AbstractStateVariable, AbstractInteractionRule,
-                                 AbstractScheduledEvent,
-                                 PopulationComponent, PopulationSystem, Observable,
-                                 PulseRelease, SingleDayRelease, SprayEvent,
-                                 TransferRule, ReproductionRule, MortalityRule, CustomRule,
-                                 get_state, set_state!, has_state,
-                                 total_population, component_total, component_totals,
-                                 inject!, remove_fraction!, apply_event!,
-                                 component_stage_names, validate_component_model
+    AbstractScheduledEvent,
+    PopulationComponent, PopulationSystem, Observable,
+    PulseRelease, SingleDayRelease, SprayEvent,
+    TransferRule, ReproductionRule, MortalityRule, CustomRule,
+    get_state, set_state!, has_state,
+    total_population, component_total, component_totals,
+    inject!, remove_fraction!, apply_event!,
+    component_stage_names, validate_component_model
 import StructuredPopulationCore: AbstractDailySubstep, apply_substep!, StateUpdateSubstep,
-                                 CustomSubstep,
-                                 StageFlux, StageTransfer, RuleEffect,
-                                 AbstractTransitionRule, apply_rule, CustomEvent,
-                                 solve_coupled
+    CustomSubstep,
+    StageFlux, StageTransfer, RuleEffect,
+    AbstractTransitionRule, apply_rule, CustomEvent,
+    solve_coupled
 import StructuredPopulationCore: _project_population, _ensure_unique_names,
-                                 _require_vector_carriers
+    _require_vector_carriers
 
 # Domain types (re-exported shared abstractions from StructuredPopulationCore)
 export AbstractStateDomain, ContinuousDomain, DiscreteDomain, ProductDomain
@@ -103,7 +103,7 @@ export AbstractContinuousStateStructure, SimpleContinuousState, GeneralContinuou
 export AbstractProjectionStructure
 export AbstractDensityDependence, DensityIndependent, DensityDependent
 export AbstractStochasticity, Deterministic, StochasticKernelResampled,
-       StochasticParameterResampled, Demographic
+    StochasticParameterResampled, Demographic
 export DirectIteration, EigenAnalysis
 
 # Problem type
