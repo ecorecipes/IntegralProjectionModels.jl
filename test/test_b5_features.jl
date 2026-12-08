@@ -298,6 +298,64 @@ using ResilienceCore: ResilienceCore
         @test rp isa ResilienceEstimate
         @test rp.endpoint == :persistence_probability
         @test 0.0 <= rp.value <= 1.0
+        @test haskey(rp.metadata, :se)
+        @test rp.metadata[:se] ≈
+            sqrt(rp.metadata.prob_extinct * (1.0 - rp.metadata.prob_extinct) / 25)
+        @test rp.metadata[:method] == :mc
+
+        # Seeded default reproducibility (no explicit rng required)
+        rp_def1 = evaluate_resilience(
+            PersistenceResilience(; horizon = 12, threshold = 2.0), sprob;
+            n_reps = 25
+        )
+        rp_def2 = evaluate_resilience(
+            PersistenceResilience(; horizon = 12, threshold = 2.0), sprob;
+            n_reps = 25
+        )
+        @test rp_def1.value == rp_def2.value
+        @test rp_def1.metadata[:se] == rp_def2.metadata[:se]
+
+        # PersistenceResilience with exact PGF on Demographic IPMProblem (threshold = 1.0)
+        n0_demo = zeros(Float64, 20)
+        n0_demo[4] = 2.0
+        n0_demo[6] = 2.0
+        dprob_ipm = IPMProblem(Demographic(), k_bad, dom, n0_demo, (0, 20))
+        rp_auto = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob_ipm
+        )
+        rp_pgf = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob_ipm;
+            method = :pgf
+        )
+        qe_ref = quasi_extinction(
+            remake(dprob_ipm; tspan = (0, 10)); threshold = 1.0, method = :pgf
+        )
+        @test rp_auto.value == 1.0 - qe_ref.prob_extinct
+        @test rp_auto.metadata[:se] == 0.0
+        @test rp_auto.metadata[:method] == :pgf
+        @test rp_auto.metadata[:n_reps] == 0
+        @test rp_pgf.value == rp_auto.value
+        @test rp_pgf.metadata[:se] == 0.0
+
+        # Non-absorbing threshold uses :mc under :auto and throws under :pgf
+        rp_na = evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 5.0), dprob_ipm;
+            n_reps = 40
+        )
+        @test rp_na.metadata[:method] == :mc
+        @test haskey(rp_na.metadata, :se)
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 5.0), dprob_ipm;
+            method = :pgf
+        )
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), sprob;
+            method = :pgf
+        )
+        @test_throws ArgumentError evaluate_resilience(
+            PersistenceResilience(; horizon = 10, threshold = 1.0), dprob_ipm;
+            method = :invalid
+        )
 
         # Demographic effective_size on IPMProblem
         ne_prop = effective_size(ProportionalEffectiveSize(0.25), prob)

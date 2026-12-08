@@ -608,14 +608,30 @@ function EcologicalInterfaces.evaluate_resilience(
         prob::IPMProblem;
         n_reps::Int = 100,
         initial_state::Union{Int, Nothing} = nothing,
-        rng::AbstractRNG = Random.default_rng()
+        rng::AbstractRNG = Xoshiro(42),
+        method::Symbol = :auto
+    )
+    method in (:auto, :mc, :pgf) || throw(
+        ArgumentError("method must be :auto, :mc, or :pgf; got :$method")
     )
     horizon_steps = max(1, round(Int, def.horizon))
     run_prob = remake(prob; tspan = (prob.tspan[1], prob.tspan[1] + horizon_steps))
+    resolved_method = if method === :auto
+        _can_use_pgf(run_prob, def.threshold) ? :pgf : :mc
+    else
+        method
+    end
     qe = quasi_extinction(
-        run_prob; threshold = def.threshold, n_reps = n_reps,
-        initial_state = initial_state, rng = rng
+        run_prob;
+        threshold = def.threshold,
+        n_reps = n_reps,
+        initial_state = initial_state,
+        rng = rng,
+        method = resolved_method,
     )
+    eff_reps = resolved_method === :pgf ? 0 : n_reps
+    se = resolved_method === :pgf ? 0.0 :
+        sqrt(max(0.0, qe.prob_extinct * (1.0 - qe.prob_extinct)) / n_reps)
     return EcologicalInterfaces.ResilienceEstimate(
         1.0 - qe.prob_extinct,
         def,
@@ -625,7 +641,9 @@ function EcologicalInterfaces.evaluate_resilience(
             prob_extinct = qe.prob_extinct,
             mean_time_to_extinction = qe.mean_time_to_extinction,
             threshold = def.threshold,
-            n_reps = n_reps,
+            n_reps = eff_reps,
+            se = se,
+            method = resolved_method,
         )
     )
 end

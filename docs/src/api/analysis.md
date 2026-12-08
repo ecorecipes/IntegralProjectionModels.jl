@@ -16,6 +16,7 @@ net_repro_rate
 ltre
 ltre_random
 linearise
+quasi_extinction(::IPMProblem)
 ```
 
 ## Shared Core Analysis, Transient, Markov, and Quasi-Extinction Verbs
@@ -33,6 +34,8 @@ solutions:
 - **Life Table Response Experiments (LTRE)**: `LTREResult`, `StochasticLTREResult`,
   `SNALTREResult`, `ExactLTREResult`, `RandomLTREResult`, `stochastic_ltre`, `sna_ltre`,
   `exact_ltre`, `gmatrix`.
-- **Markov environments and quasi-extinction**: `MarkovEnvironment`, `sample_next`,
-  `sample_initial`, `simulate_environments`, `project_markov`, `QuasiExtinctionResult`,
-  `quasi_extinction`.
+- **Markov environments, quasi-extinction, and exact demographic operators**:
+  `MarkovEnvironment`, `sample_next`, `sample_initial`, `simulate_environments`,
+  `project_markov`, `QuasiExtinctionResult`, `quasi_extinction` (supporting both
+  `method = :mc` and exact binned absorbing PGF `method = :pgf` on `IPMProblem`),
+  `extinction_pgf`, `demographic_moments`, `demographic_step_covariance`.

@@ -135,6 +135,7 @@ export ExactLTREResult, RandomLTREResult
 export ltre, stochastic_ltre, sna_ltre
 export ltre_random, exact_ltre, gmatrix
 export QuasiExtinctionResult, quasi_extinction
+export demographic_step_covariance, demographic_moments, extinction_pgf
 export MarkovEnvironment, sample_next, sample_initial
 export simulate_environments, project_markov
 export first_step_amplification, attenuation_envelope

@@ -432,13 +432,250 @@ function StructuredPopulationCore.stochastic_growth_rate(
     return stochastic_growth_rate(sol; burn_in = b_in)
 end
 
+function _is_pgf_decomposable_kernel(kernel)
+    if kernel isa PKernel || kernel isa FKernel
+        return true
+    elseif kernel isa ComposedKernel
+        return !isempty(kernel.subkernels) &&
+            all(sub -> sub isa PKernel || sub isa FKernel, kernel.subkernels)
+    else
+        return false
+    end
+end
+
+function _pgf_survival_fecundity_matrices(kernel)
+    subs = if kernel isa ComposedKernel
+        kernel.subkernels
+    elseif kernel isa PKernel || kernel isa FKernel
+        (kernel,)
+    else
+        throw(
+            ArgumentError(
+                "quasi_extinction with method = :pgf requires PKernel (survival/growth) and/or " *
+                    "FKernel (fecundity) sub-kernels; got $(typeof(kernel))"
+            )
+        )
+    end
+    isempty(subs) &&
+        throw(ArgumentError("kernel has no sub-kernels to materialize"))
+    P = nothing
+    F = nothing
+    for sub in subs
+        if sub isa PKernel
+            M = Matrix{Float64}(materialize(sub))
+            P = P === nothing ? M : P .+ M
+        elseif sub isa FKernel
+            M = Matrix{Float64}(materialize(sub))
+            F = F === nothing ? M : F .+ M
+        else
+            throw(
+                ArgumentError(
+                    "quasi_extinction with method = :pgf requires PKernel (survival/growth) " *
+                        "and/or FKernel (fecundity) sub-kernels; got $(typeof(sub))"
+                )
+            )
+        end
+    end
+    if P === nothing && F === nothing
+        throw(ArgumentError("kernel has no PKernel or FKernel sub-kernels to materialize"))
+    elseif P === nothing
+        Fmat = F
+        Pmat = zeros(Float64, size(Fmat))
+        return Pmat, Fmat
+    elseif F === nothing
+        Pmat = P
+        Fmat = zeros(Float64, size(Pmat))
+        return Pmat, Fmat
+    else
+        return P, F
+    end
+end
+
+function _validate_pgf_counts(n0::AbstractVector, S::Int)
+    length(n0) == S ||
+        throw(DimensionMismatch("n0 length ($(length(n0))) must match discretised kernel dimension ($S)"))
+    counts = Vector{Float64}(undef, S)
+    @inbounds for i in 1:S
+        v = Float64(n0[i])
+        isfinite(v) || throw(ArgumentError("n0[$i] must be finite, got $(n0[i])"))
+        v >= 0.0 || throw(ArgumentError("n0[$i] must be non-negative, got $(n0[i])"))
+        counts[i] = round(v)
+    end
+    return counts
+end
+
+function _pgf_quasi_extinction_result(curve::Vector{Float64}, threshold::Float64)
+    prob_extinct = curve[end]
+    H = length(curve) - 1
+    mean_ext_time = if prob_extinct <= 0.0
+        NaN
+    else
+        num = 0.0
+        @inbounds for τ in 1:H
+            dq = curve[τ + 1] - curve[τ]
+            if dq > 0.0
+                num += Float64(τ) * dq
+            end
+        end
+        num / prob_extinct
+    end
+    return QuasiExtinctionResult{Float64}(
+        threshold, prob_extinct, mean_ext_time, Float64[], curve
+    )
+end
+
+function _can_use_pgf(prob::IPMProblem, threshold::Real)
+    prob.density isa DensityIndependent || return false
+    prob.stochasticity isa Demographic || return false
+    prob.normalize && return false
+    prob.env_state === nothing || return false
+    _is_pgf_decomposable_kernel(prob.kernel) || return false
+    thr = Float64(threshold)
+    (isfinite(thr) && 0.0 < thr <= 1.0) || return false
+    prob.tspan[2] >= prob.tspan[1] || return false
+    return true
+end
+
+function _quasi_extinction_pgf(
+        prob::IPMProblem;
+        threshold::Real = 1.0,
+        kernel_seq::Union{Nothing, AbstractVector{<:Integer}} = nothing
+    )
+    prob.density isa DensityIndependent || throw(
+        ArgumentError(
+            "quasi_extinction with method = :pgf requires a DensityIndependent IPMProblem; " *
+                "got $(typeof(prob.density))"
+        )
+    )
+    prob.stochasticity isa Demographic || throw(
+        ArgumentError(
+            "quasi_extinction with method = :pgf requires a Demographic IPMProblem " *
+                "(Multinomial survival + Poisson fecundity); got $(typeof(prob.stochasticity))"
+        )
+    )
+    prob.normalize && throw(
+        ArgumentError(
+            "quasi_extinction with method = :pgf does not support normalized projections (`normalize = true`)"
+        )
+    )
+    thr = Float64(threshold)
+    (isfinite(thr) && 0.0 < thr <= 1.0) || throw(
+        ArgumentError(
+            "quasi_extinction with method = :pgf computes exact absorbing extinction (N == 0), " *
+                "which under strict `< threshold` on integer counts requires 0 < threshold <= 1; " *
+                "got threshold = $threshold. Use method = :mc for non-absorbing thresholds."
+        )
+    )
+    horizon = prob.tspan[2] - prob.tspan[1]
+    horizon >= 0 || throw(
+        ArgumentError(
+            "tspan end ($(prob.tspan[2])) must be >= tspan start ($(prob.tspan[1]))"
+        )
+    )
+
+    k = prob.kernel
+    if k isa Union{PKernel, FKernel, ComposedKernel}
+        prob.env_state === nothing || throw(
+            ArgumentError(
+                "quasi_extinction with method = :pgf on a single IPM kernel does not " *
+                    "support an attached env_state of type $(typeof(prob.env_state))"
+            )
+        )
+        kernel_seq === nothing || throw(
+            ArgumentError(
+                "kernel_seq is only supported when prob.kernel is a collection of IPM kernels"
+            )
+        )
+        Pmat, Fmat = _pgf_survival_fecundity_matrices(k)
+        S = size(Pmat, 1)
+        counts = _validate_pgf_counts(prob.n0, S)
+        curve = StructuredPopulationCore.extinction_pgf(Pmat, Fmat, counts, horizon)
+        return _pgf_quasi_extinction_result(curve, thr)
+    elseif k isa AbstractVector || k isa Tuple
+        isempty(k) && throw(ArgumentError("prob.kernel collection must not be empty"))
+        kernel_seq !== nothing || throw(
+            ArgumentError(
+                "quasi_extinction with method = :pgf on a collection of IPM kernels " *
+                    "requires an explicit deterministic `kernel_seq` of length $horizon; " *
+                    "unconditional environmental stochasticity is not supported by single-sequence PGF"
+            )
+        )
+        length(kernel_seq) == horizon || throw(
+            DimensionMismatch(
+                "kernel_seq length ($(length(kernel_seq))) must match horizon ($horizon)"
+            )
+        )
+        n_models = length(k)
+        P_pool = Vector{Matrix{Float64}}(undef, n_models)
+        F_pool = Vector{Matrix{Float64}}(undef, n_models)
+        for (idx, ki) in enumerate(k)
+            P_pool[idx], F_pool[idx] = _pgf_survival_fecundity_matrices(ki)
+        end
+        S = size(P_pool[1], 1)
+        counts = _validate_pgf_counts(prob.n0, S)
+        Ps = Vector{Matrix{Float64}}(undef, horizon)
+        Fs = Vector{Matrix{Float64}}(undef, horizon)
+        @inbounds for t in 1:horizon
+            idx = Int(kernel_seq[t])
+            1 <= idx <= n_models || throw(
+                ArgumentError(
+                    "kernel_seq[$t] = $idx is out of bounds for $n_models kernels"
+                )
+            )
+            Ps[t] = P_pool[idx]
+            Fs[t] = F_pool[idx]
+        end
+        curve = StructuredPopulationCore.extinction_pgf(Ps, Fs, counts)
+        return _pgf_quasi_extinction_result(curve, thr)
+    else
+        throw(
+            ArgumentError(
+                "quasi_extinction with method = :pgf requires `prob.kernel` to be composed of " *
+                    "PKernel and/or FKernel sub-kernels (or a collection of such kernels with " *
+                    "`kernel_seq`); got $(typeof(k))"
+            )
+        )
+    end
+end
+
+"""
+    quasi_extinction(prob::IPMProblem; threshold = 1.0, n_reps = 100,
+                     initial_state = nothing, rng = Random.default_rng(),
+                     method = :mc, kernel_seq = nothing) -> QuasiExtinctionResult
+
+Compute quasi-extinction risk for an [`IPMProblem`](@ref) over elapsed times `0:H`
+(`H = prob.tspan[2] - prob.tspan[1]`) under the strict `< threshold` crossing convention.
+
+# Methods
+- `method = :mc` (default): Estimate quasi-extinction risk from `n_reps` Monte Carlo
+  realizations using `rng`.
+- `method = :pgf`: Compute the exact absorbing extinction probability curve
+  ``q(\\tau) = \\mathbb{P}(N_\\tau = \\mathbf{0})`` for ``\\tau = 0, \\dots, H`` on the
+  discretised mesh via the multitype Galton–Watson backward PGF recursion
+  (`StructuredPopulationCore.extinction_pgf`), matching the binned `demographic_step!`
+  survival (`PKernel`) and fecundity (`FKernel`) matrices (including mesh scaling `h` /
+  cell measures) with zero Monte Carlo variance and exact conditional mean time to
+  extinction. Strictly requires a `DensityIndependent`, `Demographic` problem with
+  `PKernel` / `FKernel` sub-kernels and an absorbing threshold `0 < threshold <= 1` (so
+  integer `N < threshold` iff `N == 0`). For a collection of decomposable kernels, pass an
+  explicit deterministic `kernel_seq` of length `H` to compute exact extinction conditional
+  on that sequence. Throws an `ArgumentError` or `DimensionMismatch` whenever preconditions
+  are not met (never falls back to `:mc`).
+"""
 function StructuredPopulationCore.quasi_extinction(
         prob::IPMProblem;
         threshold::Real = 1.0,
         n_reps::Int = 100,
         initial_state::Union{Int, Nothing} = nothing,
-        rng::AbstractRNG = Random.default_rng()
+        rng::AbstractRNG = Random.default_rng(),
+        method::Symbol = :mc,
+        kernel_seq::Union{Nothing, AbstractVector{<:Integer}} = nothing
     )
+    if method === :pgf
+        return _quasi_extinction_pgf(prob; threshold = threshold, kernel_seq = kernel_seq)
+    elseif method !== :mc
+        throw(ArgumentError("method must be :mc or :pgf; got :$method"))
+    end
     n_reps >= 1 || throw(ArgumentError("n_reps must be positive, got $n_reps"))
     if prob.stochasticity isa Demographic
         totals, _ = demographic_ensemble(prob; n_reps = n_reps, rng = rng)

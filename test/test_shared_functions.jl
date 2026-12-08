@@ -8,7 +8,7 @@ using SciMLBase: SciMLBase
         (
             :left_kan_extension, :right_kan_extension, :stratify, :coarsen, :compose_from_uwd,
             :demographic_ensemble, :to_discrete_problem, :meshpoints, :step_size, :bounds,
-            :n_states,
+            :n_states, :extinction_pgf, :demographic_moments, :demographic_step_covariance,
         )
         @test getfield(IntegralProjectionModels, name) === getfield(core, name)
     end
