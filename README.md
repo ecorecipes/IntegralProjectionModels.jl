@@ -71,17 +71,25 @@ E = elasticity(sol)
 
 ## Installation
 
-This package is not yet registered in the Julia General registry. Install directly from GitHub (the [ProjectionModels.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) dependency must be installed first):
+Install `IntegralProjectionModels.jl` (and its internal dependency `StructuredPopulationCore`, hosted in [ProjectionModels.jl](https://github.com/ecorecipes/ProjectionModels.jl)) via [EcorecipesRegistry](https://github.com/ecorecipes/EcorecipesRegistry):
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/ecorecipes/StructuredPopulationCore.jl")
+Pkg.Registry.add(url="https://github.com/ecorecipes/EcorecipesRegistry.git")
+Pkg.add("IntegralProjectionModels")
+```
+
+Or install directly from GitHub:
+
+```julia
+using Pkg
+Pkg.add(url="https://github.com/ecorecipes/ProjectionModels.jl")
 Pkg.add(url="https://github.com/ecorecipes/IntegralProjectionModels.jl")
 ```
 
 ## Related
 
-- [StructuredPopulationCore.jl](https://github.com/ecorecipes/StructuredPopulationCore.jl) — shared abstractions
+- [StructuredPopulationCore (ProjectionModels.jl)](https://github.com/ecorecipes/ProjectionModels.jl) — shared abstractions
 - [MatrixProjectionModels.jl](https://github.com/ecorecipes/MatrixProjectionModels.jl) — discrete-stage matrix models
 - [FiniteStatePopulationDynamics.jl](https://github.com/ecorecipes/FiniteStatePopulationDynamics.jl) — discrete-state continuous-time dynamics
 - [ContinuousStatePopulationDynamics.jl](https://github.com/ecorecipes/ContinuousStatePopulationDynamics.jl) — continuous-state continuous-time dynamics
