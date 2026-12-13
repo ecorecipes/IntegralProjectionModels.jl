@@ -118,17 +118,19 @@ function _solve_lagged_ipm(prob::IPMProblem)
         pop_new = sum(n_new)
         lambdas[t] = pop_t > 0 ? pop_new / pop_t : 0.0
 
-        if prob.normalize && pop_new > 0
-            n_new ./= pop_new
-        end
-
-        # Shift history
+        # Shift history first so the entire augmented state shares one normalization factor
         for k in L:-1:1
             history[k + 1] = history[k]
         end
         history[1] = n_new
 
-        u[t + 1] = copy(n_new)
+        if prob.normalize && pop_new > 0
+            for k in 1:(L + 1)
+                history[k] ./= pop_new
+            end
+        end
+
+        u[t + 1] = copy(history[1])
     end
 
     eigen_result = eigenanalysis_power(K_aug)

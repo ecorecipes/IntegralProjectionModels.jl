@@ -140,13 +140,23 @@
         lk = LaggedKernel(P, F)
         m = length(mesh)
         n0 = ones(m)
-        prob = IPMProblem(
+        prob_norm = IPMProblem(
             SimpleIPM(), DensityIndependent(), Deterministic(),
-            lk, domain, n0, (0, 20); normalize = true
+            lk, domain, n0, (0, 60); normalize = true
         )
-        sol = solve(prob, DirectIteration())
-        @test sol.retcode == :Success
-        # With normalization, population should stay bounded
-        @test all(sum.(sol.u) .< 1.0e10)
+        prob_raw = IPMProblem(
+            SimpleIPM(), DensityIndependent(), Deterministic(),
+            lk, domain, n0, (0, 60); normalize = false
+        )
+        sol_norm = solve(prob_norm, DirectIteration())
+        sol_raw = solve(prob_raw, DirectIteration())
+        @test sol_norm.retcode == :Success
+        # With normalization, population stays bounded and agrees with unnormalized trajectory & true lambda
+        @test all(sum.(sol_norm.u) .< 1.0e10)
+        @test sol_norm.lambdas[end] ≈ sol_norm.eigenanalysis.lambda rtol = 1.0e-4
+        @test sol_norm.lambdas ≈ sol_raw.lambdas rtol = 1.0e-10
+        for t in 2:length(sol_norm.u)
+            @test sol_norm.u[t] ≈ sol_raw.u[t] ./ sum(sol_raw.u[t]) rtol = 1.0e-10
+        end
     end
 end
