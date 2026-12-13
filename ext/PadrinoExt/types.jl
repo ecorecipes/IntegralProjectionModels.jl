@@ -7,6 +7,7 @@ const PADRINO_TABLES = [
     "Metadata", "StateVariables", "ContinuousDomains",
     "IntegrationRules", "StateVectors", "IpmKernels", "VitalRateExpr",
     "ParameterValues", "EnvironmentalVariables", "ParSetIndices",
+    "TestTargets",
 ]
 
 const PADRINO_BASE_URL = "https://raw.githubusercontent.com/padrinoDB/Padrino/main/padrino-database/clean/"

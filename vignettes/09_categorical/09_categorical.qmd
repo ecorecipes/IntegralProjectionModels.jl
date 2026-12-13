@@ -137,13 +137,13 @@ F_kernel(z_new, z, p) = repr_prob(z, p) * seed_prod(z, p) * (1 - p.g_i) *
 
 ## Operadic Composition via UWD (Simple IPM)
 
-Before tackling the full general IPM, consider the simpler case where $K = P + F$ — a single continuous state with no seed bank. The decomposition into survival-growth and fecundity sub-kernels is captured by an **undirected wiring diagram** (UWD): two boxes share the same trait axes $(z, z')$, and the operad's composition rule sums their contributions.
+Before tackling the full general IPM, consider the simpler case where $K = P + F$ — a single continuous state with no seed bank. The decomposition into survival-growth and fecundity sub-kernels is captured by an **undirected wiring diagram** (UWD): two boxes share the single state-space junction $z$, and the operad's composition rule sums their contributions on that shared domain.
 
 ```{julia}
-# Define the wiring pattern
-demographic_uwd = @relation (z, z_new) begin
-    survive_grow(z, z_new)
-    reproduce(z, z_new)
+# Define the wiring pattern on the shared continuous state z
+demographic_uwd = @relation (z,) begin
+    survive_grow(z)
+    reproduce(z)
 end
 ```
 
@@ -151,7 +151,7 @@ end
 #| echo: false
 println("UWD for K = P + F:")
 println("  Boxes:     $(length(boxes(demographic_uwd)))  (survive_grow, reproduce)")
-println("  Junctions: $(length(junctions(demographic_uwd)))  (z, z_new)")
+println("  Junctions: $(length(junctions(demographic_uwd)))  (z)")
 ```
 
 Evaluate by plugging in concrete sub-kernels:
@@ -405,7 +405,7 @@ println("Reference (n=500):         λ = ", round(λ_ref, digits=6))
 
 ### Coarsening with Catlab FinFunction
 
-The same coarsening can be expressed categorically using a Catlab `FinFunction`:
+The same coarsening can be expressed categorically using a Catlab `FinFunction` $f: \text{FinSet}(100) \to \text{FinSet}(20)$, forming the pushforward aggregation matrix $Q_{c,i} = \mathbf{1}[f(i)=c]$ and uniform-measure prolongation matrix $R_{i,c} = \mathbf{1}[f(i)=c] / |f^{-1}(c)|$ so that $A_{\text{coarse}} = Q A_{\text{fine}} R$ (in `CategoricalPopulationDynamics.jl`, `coarsen(A, coarsening_map)` wraps this directly for arbitrary `FinFunction`s):
 
 ```{julia}
 n_fine = 100
@@ -418,7 +418,14 @@ coarsening_map = FinFunction(
     n_coarse
 )
 
-A_coarsened_ff = coarsen(A_fine, coarsening_map)
+Q = zeros(n_coarse, n_fine)
+R = zeros(n_fine, n_coarse)
+for i in 1:n_fine
+    c = coarsening_map(i)
+    Q[c, i] = 1.0
+    R[i, c] = 1.0 / bins_per_coarse
+end
+A_coarsened_ff = Q * A_fine * R
 ```
 
 ```{julia}

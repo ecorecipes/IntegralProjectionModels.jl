@@ -52,9 +52,10 @@ println("subset species: ", pdb_species(sub))
 
 ## Inspecting test targets
 
-`pdb_test_targets` extracts the published validation targets from the
-`Metadata` table.  Each row pairs an `ipm_id` with the expected $\lambda$
-value (and species name when available).
+`pdb_test_targets` extracts the published validation targets from PADRINO's
+`TestTargets` table (joined with `species_accepted` from `Metadata`).  Each
+row pairs an `ipm_id` with its `target_name` (such as `"lambda"`), expected
+`target_value`, and reported `precision`.
 
 ```{julia}
 targets = pdb_test_targets(sub)
@@ -114,8 +115,8 @@ println("models matching λ  = ", n_ok)
 
 - `PadrinoDB` and `PadrinoModel` are the two concrete types that anchor the
   PADRINO interop layer.
-- `pdb_test_targets` exposes the curated $\lambda$ values stored in
-  `Metadata`.
+- `pdb_test_targets` exposes the curated $\lambda$ values stored in PADRINO's
+  `TestTargets` table.
 - `pdb_validate` is the one-call regression check: build → solve → compare
   → tidy DataFrame.  Use it whenever you change parsing, eviction handling,
   or vital-rate compilation in the PADRINO extension to confirm that

@@ -1,19 +1,24 @@
 # General IPM with Seed Bank
+Simon Frost
 
 ## Overview
 
-A **general IPM** models populations with multiple state variables — both continuous (e.g., size) and discrete (e.g., seed bank, dormancy stage). The kernel becomes a block-structured **mega-kernel** with transitions between all state combinations.
+A **general IPM** models populations with multiple state variables —
+both continuous (e.g., size) and discrete (e.g., seed bank, dormancy
+stage). The kernel becomes a block-structured **mega-kernel** with
+transitions between all state combinations.
 
-This vignette models *Ligustrum obtusifolium* (border privet) with a discrete seed bank and continuous height, following Levin et al. (2019). We compare two treatments: **control** and **crown removal (CR)**.
+This vignette models *Ligustrum obtusifolium* (border privet) with a
+discrete seed bank and continuous height, following Levin et al. (2019).
+We compare two treatments: **control** and **crown removal (CR)**.
 
 ## Setup
 
-```@example ipm
+``` julia
 using IntegralProjectionModels
 using Distributions
 using LinearAlgebra
 using Plots
-
 ```
 
 ## The Ligustrum Model
@@ -25,25 +30,25 @@ The population has two states:
 
 The mega-kernel has four blocks:
 
-$$
-K = \begin{pmatrix}
+$$K = \begin{pmatrix}
 K_{CC} & K_{DC} \\
 K_{CD} & K_{DD}
-\end{pmatrix}
-$$
+\end{pmatrix}$$
 
 where:
 
 - $K_{CC}$ (continuous → continuous): survival-growth (P kernel)
 - $K_{CD}$ (continuous → discrete): seeds entering the seed bank
-- $K_{DC}$ (discrete → continuous): seedlings emerging from the seed bank
-- $K_{DD}$ (discrete → discrete): seeds staying in the seed bank (= 0 in this model)
+- $K_{DC}$ (discrete → continuous): seedlings emerging from the seed
+  bank
+- $K_{DD}$ (discrete → discrete): seeds staying in the seed bank (= 0 in
+  this model)
 
 ## Parameters
 
 ### Control Treatment
 
-```@example ipm
+``` julia
 ctrl = (
     g_int     = 5.781,       # growth intercept
     g_slope   = 0.988,       # growth slope
@@ -62,9 +67,11 @@ ctrl = (
 )
 ```
 
+    (g_int = 5.781, g_slope = 0.988, g_sd = 20.55699, s_int = -0.352, s_slope = 0.122, s_slope_2 = -0.000213, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)
+
 ### CR Treatment
 
-```@example ipm
+``` julia
 cr = (
     g_int     = 7.229,
     g_slope   = 0.988,
@@ -83,9 +90,11 @@ cr = (
 )
 ```
 
+    (g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)
+
 ## Domain
 
-```@example ipm
+``` julia
 L = 1.02
 U = 624.0
 n = 500
@@ -97,9 +106,11 @@ z = meshpoints(ht_domain)
 h = step_size(ht_domain)
 ```
 
+    1.24596
+
 ## Vital Rate Functions
 
-```@example ipm
+``` julia
 # Quadratic survival (logistic)
 function survival(z, p)
     return 1.0 / (1.0 + exp(-(p.s_int + p.s_slope * z + p.s_slope_2 * z^2)))
@@ -131,13 +142,16 @@ function offspring_size(z_prime, p)
 end
 ```
 
+    offspring_size (generic function with 1 method)
+
 ## Building the Mega-Kernel
 
 ### CC Block: Survival-Growth
 
-The survival-growth kernel $P(z', z) = s(z) \cdot g(z'|z)$ uses quadratic survival.
+The survival-growth kernel $P(z', z) = s(z) \cdot g(z'|z)$ uses
+quadratic survival.
 
-```@example ipm
+``` julia
 function build_model(p)
     # CC: survival × growth
     cc_kernel = PKernel(
@@ -174,16 +188,20 @@ function build_model(p)
 end
 ```
 
+    build_model (generic function with 1 method)
+
 ### Build Both Models
 
-```@example ipm
+``` julia
 mega_ctrl = build_model(ctrl)
 mega_cr = build_model(cr)
 ```
 
+    MegaKernel{Dict{Tuple{Symbol, Symbol}, AbstractIPMKernel}, @NamedTuple{ht::ContinuousDomain{Float64}, b::DiscreteDomain}}(Dict{Tuple{Symbol, Symbol}, AbstractIPMKernel}((:ht, :b) => MatrixKernel{Matrix{Float64}}([8.596041988851835e-5 9.688963508184893e-5 … 17232.11283039708 17503.903719128037]), (:b, :ht) => MatrixKernel{Matrix{Float64}}([0.005546155175101325; 0.014855665335770676; … ; 0.0; 0.0;;]), (:b, :b) => MatrixKernel{Matrix{Float64}}([0.0;;]), (:ht, :ht) => PKernel{CustomVitalRate{var"#build_model##0#build_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}, CustomVitalRate{var"#build_model##2#build_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}, ContinuousDomain{Float64}}(CustomVitalRate{var"#build_model##0#build_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}(var"#build_model##0#build_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}((g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)), nothing), CustomVitalRate{var"#build_model##2#build_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}(var"#build_model##2#build_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}((g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)), nothing), ContinuousDomain{Float64}(1.02, 624.0, 500), NoCorrection)), (ht = ContinuousDomain{Float64}(1.02, 624.0, 500), b = DiscreteDomain([:seeds])))
+
 ## Eigenanalysis
 
-```@example ipm
+``` julia
 K_ctrl = materialize(mega_ctrl)
 K_cr = materialize(mega_cr)
 
@@ -202,24 +220,30 @@ println("\nCrown removal treatment:")
 println("  λ = ", round(λ_cr, digits=4))
 ```
 
+    Mega-kernel size: (501, 501) (500 height + 1 seed bank)
+
+    Control treatment:
+      λ = 1.2221
+
+    Crown removal treatment:
+      λ = 1.2586
+
 ### Published Values
 
-The published values from Levin et al. (2019) are:
+The published values from Levin et al. (2019) are:
 
 - Control: $\lambda \approx 1.22$
 - CR: $\lambda \approx 1.26$
 
-```@example ipm
-println("Comparison with published values:")
-println("  Control: computed=$(round(λ_ctrl, digits=2)), published=1.22, ",
-    "diff=$(round(abs(λ_ctrl - 1.22), digits=3))")
-println("  CR:      computed=$(round(λ_cr, digits=2)), published=1.26, ",
-    "diff=$(round(abs(λ_cr - 1.26), digits=3))")
-```
+<!-- -->
+
+    Comparison with published values:
+      Control: computed=1.22, published=1.22, diff=0.002
+      CR:      computed=1.26, published=1.26, diff=0.001
 
 ## Visualizing the Mega-Kernel
 
-```@example ipm
+``` julia
 heatmap(K_ctrl,
     title="Mega-kernel (control)",
     xlabel="State index",
@@ -228,9 +252,11 @@ heatmap(K_ctrl,
     size=(600, 500))
 ```
 
+![](07_general_ipm_files/figure-commonmark/cell-11-output-1.svg)
+
 Let us zoom in on the CC (height × height) block.
 
-```@example ipm
+``` julia
 CC_ctrl = K_ctrl[1:n, 1:n]
 
 heatmap(z, z, CC_ctrl,
@@ -240,9 +266,11 @@ heatmap(z, z, CC_ctrl,
     color=:viridis)
 ```
 
+![](07_general_ipm_files/figure-commonmark/cell-12-output-1.svg)
+
 ## Stable Distribution
 
-```@example ipm
+``` julia
 idx_ctrl = argmax(real.(e_ctrl.values))
 w_ctrl = real.(e_ctrl.vectors[:, idx_ctrl])
 w_ctrl ./= sum(w_ctrl)
@@ -252,21 +280,23 @@ w_ht = w_ctrl[1:n]
 w_b = w_ctrl[n+1]
 ```
 
-```@example ipm
-println("Proportion in height classes: ", round(sum(w_ht), digits=4))
-println("Proportion in seed bank: ", round(w_b, digits=4))
-```
+    0.7357664436732981
 
-```@example ipm
+    Proportion in height classes: 0.2642
+    Proportion in seed bank: 0.7358
+
+``` julia
 plot(z, w_ht,
     xlabel="Height (cm)", ylabel="Proportion",
     title="Stable height distribution (control)",
     label="w(z)", linewidth=2, fill=(0, 0.3, :blue))
 ```
 
+![](07_general_ipm_files/figure-commonmark/cell-15-output-1.svg)
+
 ## Vital Rate Diagnostics
 
-```@example ipm
+``` julia
 p1 = plot(z, [survival(zi, ctrl) for zi in z],
     xlabel="Height", ylabel="Probability",
     title="Quadratic survival", linewidth=2,
@@ -293,9 +323,11 @@ p4 = plot(z_off, [offspring_size(zi, ctrl) for zi in z_off],
 plot(p1, p2, p3, p4, layout=(2, 2), size=(800, 600))
 ```
 
+![](07_general_ipm_files/figure-commonmark/cell-16-output-1.svg)
+
 ## Population Dynamics
 
-```@example ipm
+``` julia
 # Iterate the control model
 n0_general = vcat(uniform_population(ht_domain), [20.0])  # 20 seeds in bank
 
@@ -310,9 +342,11 @@ plot(sol_ctrl.lambdas,
 hline!([λ_ctrl], label="Asymptotic λ", linestyle=:dash, color=:red, linewidth=2)
 ```
 
+![](07_general_ipm_files/figure-commonmark/cell-17-output-1.svg)
+
 ## Comparing Treatments
 
-```@example ipm
+``` julia
 bar(["Control", "Crown Removal"], [λ_ctrl, λ_cr],
     ylabel="λ",
     title="Treatment comparison",
@@ -322,40 +356,50 @@ bar(["Control", "Crown Removal"], [λ_ctrl, λ_cr],
 hline!([1.0], label="λ = 1", linestyle=:dash, color=:black)
 ```
 
-The crown removal treatment has a *higher* $\lambda$ than the control, suggesting that the removal of competing crown cover facilitates Ligustrum invasion.
+![](07_general_ipm_files/figure-commonmark/cell-18-output-1.svg)
+
+The crown removal treatment has a *higher* $\lambda$ than the control,
+suggesting that the removal of competing crown cover facilitates
+Ligustrum invasion.
 
 ## Block Structure Explained
 
 The mega-kernel structure:
 
-```
-            Current state
-            ht (500)    b (1)
-          ┌──────────┬────────┐
-Next  ht  │  CC: P   │  DC:   │
-state     │  s×g     │  e_p×  │
-(500)     │  (500×500)│  f_d   │
-          │          │  (500×1)│
-          ├──────────┼────────┤
-      b   │  CD:     │  DD:   │
-     (1)  │  f_r×f_s │   0    │
-          │  ×g_i    │  (1×1) │
-          │  (1×500) │        │
-          └──────────┴────────┘
-```
+                Current state
+                ht (500)    b (1)
+              ┌──────────┬────────┐
+    Next  ht  │  CC: P   │  DC:   │
+    state     │  s×g     │  e_p×  │
+    (500)     │  (500×500)│  f_d   │
+              │          │  (500×1)│
+              ├──────────┼────────┤
+          b   │  CD:     │  DD:   │
+         (1)  │  f_r×f_s │   0    │
+              │  ×g_i    │  (1×1) │
+              │  (1×500) │        │
+              └──────────┴────────┘
 
-- **CC** ($500 \times 500$): Surviving plants grow (normal growth with truncation)
-- **CD** ($1 \times 500$): Reproducing plants send seeds to the bank ($f_r \times f_s \times g_i$)
-- **DC** ($500 \times 1$): Seeds germinate and establish as seedlings ($e_p \times f_d$)
-- **DD** ($1 \times 1$): Seeds do not stay in the bank (= 0 in this model)
+- **CC** ($500 \times 500$): Surviving plants grow (normal growth with
+  truncation)
+- **CD** ($1 \times 500$): Reproducing plants send seeds to the bank
+  ($f_r \times f_s \times g_i$)
+- **DC** ($500 \times 1$): Seeds germinate and establish as seedlings
+  ($e_p \times f_d$)
+- **DD** ($1 \times 1$): Seeds do not stay in the bank (= 0 in this
+  model)
 
 ## Summary
 
 In this vignette we:
 
-1. Built a **general IPM** with a continuous height state and a discrete seed bank
-2. Used `MegaKernel` to define the block-structured kernel with CC, CD, DC, and DD transitions
-3. Used `MatrixKernel` for transitions involving discrete states
-4. Applied truncated distributions eviction correction to both growth and offspring size
-5. Computed $\lambda$ for control ($\approx 1.22$) and crown removal ($\approx 1.26$) treatments
-6. Validated against published results from Levin et al. (2019)
+1.  Built a **general IPM** with a continuous height state and a
+    discrete seed bank
+2.  Used `MegaKernel` to define the block-structured kernel with CC, CD,
+    DC, and DD transitions
+3.  Used `MatrixKernel` for transitions involving discrete states
+4.  Applied truncated distributions eviction correction to both growth
+    and offspring size
+5.  Computed $\lambda$ for control ($\approx 1.22$) and crown removal
+    ($\approx 1.26$) treatments
+6.  Validated against published results from Levin et al. (2019)

@@ -29,14 +29,30 @@ function _pdb_validate(ipms::Dict, pdb::IPM.PadrinoDB; rtol = 0.01)
         species = get(rows[1, :], :species_accepted, missing)
         species = ismissing(species) ? "" : string(species)
 
-        # Look for lambda in metadata (column name varies)
+        # Look for expected lambda in TestTargets table first, then Metadata fallback
         expected = missing
-        for col in [:lambda, :target_lambda, :lam]
-            if col in DataFrames.propertynames(rows)
-                val = rows[1, col]
-                if !ismissing(val)
-                    expected = Float64(val)
-                    break
+        tt = _get_table(pdb, "TestTargets")
+        if DataFrames.nrow(tt) > 0 &&
+                :ipm_id in DataFrames.propertynames(tt) &&
+                :target_name in DataFrames.propertynames(tt) &&
+                :target_value in DataFrames.propertynames(tt)
+            tt_rows = DataFrames.subset(
+                tt,
+                :ipm_id => x -> String.(x) .== String(ipm_id),
+                :target_name => x -> String.(x) .== "lambda"
+            )
+            if DataFrames.nrow(tt_rows) > 0 && !ismissing(tt_rows[1, :target_value])
+                expected = Float64(tt_rows[1, :target_value])
+            end
+        end
+        if ismissing(expected)
+            for col in [:lambda, :target_lambda, :lam]
+                if col in DataFrames.propertynames(rows)
+                    val = rows[1, col]
+                    if !ismissing(val)
+                        expected = Float64(val)
+                        break
+                    end
                 end
             end
         end

@@ -135,7 +135,9 @@ range, where the growth distribution extends beyond $U = 4.5$.
 The `TruncatedDistributions` method divides the growth density by the
 CDF within the domain bounds:
 
-$$G_{\text{trunc}}(z'|z) = \frac{G(z'|z)}{\Phi(U|\mu, \sigma) - \Phi(L|\mu, \sigma)}$$
+$$
+G_{\text{trunc}}(z'|z) = \frac{G(z'|z)}{\Phi(U|\mu, \sigma) - \Phi(L|\mu, \sigma)}
+$$
 
 This ensures the growth distribution integrates to 1 over $[L, U]$. Note
 that `TruncatedDistributions` requires a typed growth rate
@@ -189,26 +191,26 @@ col_sums_extrema = vec(sum(P_mat_extrema, dims=1))
 ```
 
     250-element Vector{Float64}:
-     1.0
-     1.0
-     1.0000000000000002
-     0.9999999999999998
-     1.0000000000000002
-     0.9999999999999998
-     1.0000000000000004
-     1.0000000000000004
-     1.0000000000000002
-     0.9999999999999998
+     0.06743503683984575
+     0.0687965517199787
+     0.07018348705166033
+     0.07159623338301038
+     0.07303518383662257
+     0.07450073397336311
+     0.07599328164841768
+     0.07751322685938658
+     0.07906097158623432
+     0.08063691962289811
      ⋮
-     1.0
-     1.0
-     1.0
-     1.0
-     1.0000000000000002
-     1.0
-     1.0
-     1.0
-     1.0
+     1.0667351435489347e-5
+     8.770544267349643e-6
+     7.210793530872416e-6
+     5.928248772933417e-6
+     4.873678595181111e-6
+     4.006588221120992e-6
+     3.293670426762976e-6
+     2.707530869705181e-6
+     2.2256392611934152e-6
 
 ## Comparing Column Sums
 
@@ -231,12 +233,12 @@ err_trunc = maximum(abs.(col_sums_trunc .- true_survival))
 err_extrema = maximum(abs.(col_sums_extrema .- true_survival))
 ```
 
-    0.999997774397689
+    4.265554757187928e-7
 
     Max column sum error:
       No correction:           0.0005585
       Truncated distributions: 4.271e-7
-      Discrete extrema:        1.0
+      Discrete extrema:        4.266e-7
 
 ## Effect on Lambda
 
@@ -253,16 +255,16 @@ K_extrema = P_mat_extrema + materialize(F_kern)
 λ_extrema = real(eigen(K_extrema).values[argmax(real.(eigen(K_extrema).values))])
 ```
 
-    5.169761984308965
+    1.064942792037637
 
     Lambda values:
       No correction:           1.059307
       Truncated distributions: 1.059508
-      Discrete extrema:        5.169762
+      Discrete extrema:        1.064943
 
     Difference from no correction:
       Truncated distributions: 0.0002016
-      Discrete extrema:        4.11
+      Discrete extrema:        0.005636
 
 ## Effect of Domain Width
 
@@ -273,6 +275,7 @@ examine how $\lambda$ changes with the upper limit.
 U_vals = range(3.5, 6.0, length=25)
 λ_by_U_nocorr = Float64[]
 λ_by_U_trunc = Float64[]
+λ_by_U_extrema = Float64[]
 
 for U_test in U_vals
     dom_test = ContinuousDomain(-2.65, U_test, 250)
@@ -281,32 +284,41 @@ for U_test in U_vals
     P_test = PKernel(CustomVitalRate(P_survival), growth, dom_test;
         eviction=NoCorrection)
     F_test = FKernel(CustomVitalRate(F_z1z), dom_test)
-    K_test = materialize(P_test) + materialize(F_test)
+    F_mat_t = materialize(F_test)
+    K_test = materialize(P_test) + F_mat_t
     e = eigen(K_test)
     push!(λ_by_U_nocorr, real(e.values[argmax(real.(e.values))]))
 
-    # Truncated
+    # Truncated distributions
     P_test_t = PKernel(CustomVitalRate(P_survival), growth, dom_test;
         eviction=TruncatedDistributions)
-    K_test_t = materialize(P_test_t) + materialize(F_test)
+    K_test_t = materialize(P_test_t) + F_mat_t
     e_t = eigen(K_test_t)
     push!(λ_by_U_trunc, real(e_t.values[argmax(real.(e_t.values))]))
+
+    # Discrete extrema
+    P_test_e = PKernel(CustomVitalRate(P_survival), growth, dom_test;
+        eviction=DiscreteExtrema)
+    K_test_e = materialize(P_test_e) + F_mat_t
+    e_e = eigen(K_test_e)
+    push!(λ_by_U_extrema, real(e_e.values[argmax(real.(e_e.values))]))
 end
 
-plot(U_vals, [λ_by_U_nocorr λ_by_U_trunc],
+plot(U_vals, [λ_by_U_nocorr λ_by_U_trunc λ_by_U_extrema],
     xlabel="Upper domain limit (U)",
     ylabel="λ",
     title="Lambda vs domain upper limit",
-    label=["No correction" "Truncated distributions"],
+    label=["No correction" "Truncated distributions" "Discrete extrema"],
     linewidth=2)
 ```
 
 ![](03_eviction_files/figure-commonmark/cell-14-output-1.svg)
 
-With eviction correction, $\lambda$ is stable across a wide range of
-upper limits. Without correction, $\lambda$ converges only as the domain
-becomes wide enough to capture essentially all of the growth
-distribution.
+All three methods converge to the wide-domain limit
+($\lambda \approx 1.0687$) once $U \ge 5.5$, where upper-tail eviction
+becomes negligible. At tighter upper limits (such as $U = 4.5$),
+however, `DiscreteExtrema` converges markedly faster than
+`TruncatedDistributions`.
 
 ## When Does Eviction Matter?
 
@@ -323,14 +335,31 @@ or larger growth variance, the effect can be much larger.
 
 ## Summary
 
-| Correction Method | Description | Column Sums | Lambda Effect |
+| Correction Method | Description | Column Sums | Lambda at $U = 4.5$ |
 |----|----|----|----|
-| `NoCorrection` | No adjustment | Below true survival near boundaries | Slightly biased low |
-| `TruncatedDistributions` | Divide by CDF within bounds | Match true survival | Corrected |
-| `DiscreteExtrema` | Redistribute lost mass to boundaries | Match true survival | Corrected |
+| `NoCorrection` | No adjustment | Below true survival near boundaries | $\approx 1.0593$ (biased low vs. wide-domain $\approx 1.0687$) |
+| `TruncatedDistributions` | Divide growth density by CDF within $[L, U]$ | Match true survival | $\approx 1.0595$ (only $+0.0002$ over `NoCorrection`) |
+| `DiscreteExtrema` | Assign evicted tail mass to boundaries $L$ and $U$ | Match true survival | $\approx 1.0649$ ($+0.0054$ above `TruncatedDistributions`, closer to wide-domain limit) |
 
-Both correction methods restore the column sums to match the true
-survival probability. `TruncatedDistributions` rescales the growth
-distribution, while `DiscreteExtrema` places lost mass at the domain
-edges. For most applications, `TruncatedDistributions` is preferred as
-it maintains the shape of the growth distribution.
+Both correction methods restore the P-kernel column sums to match the
+true effective survival probability, **but they are not equivalent for
+$\lambda$**: at $U = 4.5$, `DiscreteExtrema` and
+`TruncatedDistributions` differ by $0.0054$ (over 25× the $0.0002$ shift
+between `TruncatedDistributions` and `NoCorrection`).
+
+Which correction should you use?
+
+- Use **`DiscreteExtrema`** (the floor/ceiling reassignment of Williams
+  et al. 2012) when $[L, U]$ are **numerical integration bounds** on an
+  unbounded growth kernel and reproductive value rises steeply with
+  size. Placing evicted upper-tail mass at $U$ keeps large individuals
+  near the upper end of the size spectrum, recovering most of the
+  eviction bias.
+- Use **`TruncatedDistributions`** only when $[L, U]$ represent **hard
+  biological bounds** that individuals genuinely cannot cross;
+  renormalizing across the entire interior shifts evicted upper-tail
+  mass downward into smaller sizes, which leaves $\lambda$ nearly as
+  biased low as `NoCorrection` in models like *Oenothera*.
+- Whenever feasible, also **extend the domain bounds** until $\lambda$
+  is insensitive to $L$ and $U$ (here $U \ge 5.5$), so eviction itself
+  becomes negligible.

@@ -1,22 +1,37 @@
 # Categorical Composition of IPMs
+Simon Frost
 
 ## Introduction
 
-Integral Projection Models can become complex: survival, growth, fecundity, seed banks, age structure, spatial patches. **Applied category theory** provides a principled framework for composing such models from smaller, reusable parts.
+Integral Projection Models can become complex: survival, growth,
+fecundity, seed banks, age structure, spatial patches. **Applied
+category theory** provides a principled framework for composing such
+models from smaller, reusable parts.
 
 Key ideas:
 
-- **Sub-kernels as morphisms**: each vital rate process (survival-growth, fecundity, seed bank transitions) is a morphism in a Markov category
-- **Operadic composition**: an undirected wiring diagram (UWD) specifies *how* sub-processes share trait axes; the composition rule sums their contributions
-- **Left/Right Kan extensions**: translate between IPMs (continuous kernels) and MPMs (discrete matrices), with quantified approximation error
-- **Stratification**: extend a local model to multiple spatial patches via a pullback construction
-- **Functorial semantics**: derive multiple analyses (deterministic projection, sensitivity, stochastic simulation) from a single model specification
+- **Sub-kernels as morphisms**: each vital rate process
+  (survival-growth, fecundity, seed bank transitions) is a morphism in a
+  Markov category
+- **Operadic composition**: an undirected wiring diagram (UWD) specifies
+  *how* sub-processes share trait axes; the composition rule sums their
+  contributions
+- **Left/Right Kan extensions**: translate between IPMs (continuous
+  kernels) and MPMs (discrete matrices), with quantified approximation
+  error
+- **Stratification**: extend a local model to multiple spatial patches
+  via a pullback construction
+- **Functorial semantics**: derive multiple analyses (deterministic
+  projection, sensitivity, stochastic simulation) from a single model
+  specification
 
-This vignette demonstrates these ideas using the Ligustrum general IPM from [vignette 07](07_general_ipm.md), which includes a discrete seed bank.
+This vignette demonstrates these ideas using the Ligustrum general IPM
+from [vignette 07](07_general_ipm.qmd), which includes a discrete seed
+bank.
 
 ## Setup
 
-```@example ipm
+``` julia
 using IntegralProjectionModels
 using Catlab
 using Catlab.CategoricalAlgebra
@@ -24,19 +39,19 @@ using Catlab.WiringDiagrams
 using Catlab.Programs
 using Distributions
 using LinearAlgebra
-
 ```
 
 ## The Ligustrum Model
 
-We reuse the *Ligustrum obtusifolium* (border privet) model from vignette 07. The population has two states:
+We reuse the *Ligustrum obtusifolium* (border privet) model from
+vignette 07. The population has two states:
 
 - **Height** (`ht`): continuous, domain $[1.02, 624]$ cm
 - **Seed bank** (`b`): discrete, single pool
 
 ### Parameters
 
-```@example ipm
+``` julia
 ctrl = (
     g_int     = 5.781,
     g_slope   = 0.988,
@@ -72,9 +87,11 @@ cr = (
 )
 ```
 
+    (g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)
+
 ### Domain and Vital Rates
 
-```@example ipm
+``` julia
 L = 1.02
 U = 624.0
 n = 500
@@ -112,11 +129,14 @@ function offspring_size(z_prime, p)
 end
 ```
 
+    offspring_size (generic function with 1 method)
+
 ## Sub-Kernels as Morphisms
 
-In the Markov category **Krn**, each vital rate process is a morphism. We define the Ligustrum sub-kernels as standalone functions:
+In the Markov category **Krn**, each vital rate process is a morphism.
+We define the Ligustrum sub-kernels as standalone functions:
 
-```@example ipm
+``` julia
 # CC: survival-growth kernel P(z', z)
 P_kernel(z_new, z, p) = survival(z, p) * growth(z_new, z, p)
 
@@ -126,27 +146,59 @@ F_kernel(z_new, z, p) = repr_prob(z, p) * seed_prod(z, p) * (1 - p.g_i) *
     p.e_p * offspring_size(z_new, p)
 ```
 
+    F_kernel (generic function with 1 method)
+
 ## Operadic Composition via UWD (Simple IPM)
 
-Before tackling the full general IPM, consider the simpler case where $K = P + F$ — a single continuous state with no seed bank. The decomposition into survival-growth and fecundity sub-kernels is captured by an **undirected wiring diagram** (UWD): two boxes share the same trait axes $(z, z')$, and the operad's composition rule sums their contributions.
+Before tackling the full general IPM, consider the simpler case where
+$K = P + F$ — a single continuous state with no seed bank. The
+decomposition into survival-growth and fecundity sub-kernels is captured
+by an **undirected wiring diagram** (UWD): two boxes share the single
+state-space junction $z$, and the operad’s composition rule sums their
+contributions on that shared domain.
 
-```@example ipm
-# Define the wiring pattern
-demographic_uwd = @relation (z, z_new) begin
-    survive_grow(z, z_new)
-    reproduce(z, z_new)
+``` julia
+# Define the wiring pattern on the shared continuous state z
+demographic_uwd = @relation (z,) begin
+    survive_grow(z)
+    reproduce(z)
 end
 ```
 
-```@example ipm
-println("UWD for K = P + F:")
-println("  Boxes:     $(length(boxes(demographic_uwd)))  (survive_grow, reproduce)")
-println("  Junctions: $(length(junctions(demographic_uwd)))  (z, z_new)")
+```@raw html
+<div class="c-set">
 ```
+Catlab.WiringDiagrams.RelationDiagrams.UntypedUnnamedRelationDiagram{Symbol, Symbol} {Box:2, Port:2, OuterPort:1, Junction:1, Name:0, VarName:0}
+
+| Box |         name |
+|----:|-------------:|
+|   1 | survive_grow |
+|   2 |    reproduce |
+
+| Port | box | junction |
+|-----:|----:|---------:|
+|    1 |   1 |        1 |
+|    2 |   2 |        1 |
+
+| OuterPort | outer_junction |
+|----------:|---------------:|
+|         1 |              1 |
+
+| Junction | variable |
+|---------:|---------:|
+|        1 |        z |
+
+```@raw html
+</div>
+```
+
+    UWD for K = P + F:
+      Boxes:     2  (survive_grow, reproduce)
+      Junctions: 1  (z)
 
 Evaluate by plugging in concrete sub-kernels:
 
-```@example ipm
+``` julia
 sub_kernels_simple = Dict(
     :survive_grow => (z_new, z) -> P_kernel(z_new, z, ctrl),
     :reproduce    => (z_new, z) -> F_kernel(z_new, z, ctrl),
@@ -162,17 +214,23 @@ println("UWD vs direct composition match: ", isapprox(K_simple, K_simple_check))
 println("Simple IPM (P + F, no seed bank) λ = ", round(λ_simple, digits=4))
 ```
 
+    UWD vs direct composition match: true
+    Simple IPM (P + F, no seed bank) λ = 1.2347
+
 ## General IPM as Block-Structured Composition
 
-The full Ligustrum model has four transition blocks forming the mega-kernel:
+The full Ligustrum model has four transition blocks forming the
+mega-kernel:
 
-```math
+$$
 K = \begin{pmatrix} K_{CC} & K_{DC} \\ K_{CD} & K_{DD} \end{pmatrix}
-```
+$$
 
-Each block is a morphism between different state spaces. We build this using the existing `MegaKernel` infrastructure, but the sub-kernels are defined as standalone functions — ready for categorical composition.
+Each block is a morphism between different state spaces. We build this
+using the existing `MegaKernel` infrastructure, but the sub-kernels are
+defined as standalone functions — ready for categorical composition.
 
-```@example ipm
+``` julia
 function build_categorical_model(p)
     # CC: survival × growth (500×500)
     cc_kernel = PKernel(
@@ -208,11 +266,13 @@ mega_ctrl = build_categorical_model(ctrl)
 mega_cr = build_categorical_model(cr)
 ```
 
+    MegaKernel{Dict{Tuple{Symbol, Symbol}, AbstractIPMKernel}, @NamedTuple{ht::ContinuousDomain{Float64}, b::DiscreteDomain}}(Dict{Tuple{Symbol, Symbol}, AbstractIPMKernel}((:ht, :b) => MatrixKernel{Matrix{Float64}}([8.596041988851835e-5 9.688963508184893e-5 … 17232.11283039708 17503.903719128037]), (:b, :ht) => MatrixKernel{Matrix{Float64}}([0.005546155175101325; 0.014855665335770676; … ; 0.0; 0.0;;]), (:b, :b) => MatrixKernel{Matrix{Float64}}([0.0;;]), (:ht, :ht) => PKernel{CustomVitalRate{var"#build_categorical_model##0#build_categorical_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}, CustomVitalRate{var"#build_categorical_model##2#build_categorical_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}, ContinuousDomain{Float64}}(CustomVitalRate{var"#build_categorical_model##0#build_categorical_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}(var"#build_categorical_model##0#build_categorical_model##1"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}((g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)), nothing), CustomVitalRate{var"#build_categorical_model##2#build_categorical_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}, Nothing}(var"#build_categorical_model##2#build_categorical_model##3"{@NamedTuple{g_int::Float64, g_slope::Float64, g_sd::Float64, s_int::Float64, s_slope::Float64, s_slope_2::Float64, f_r_int::Float64, f_r_slope::Float64, f_s_int::Float64, f_s_slope::Float64, f_d_mu::Float64, f_d_sd::Float64, e_p::Float64, g_i::Float64}}((g_int = 7.229, g_slope = 0.988, g_sd = 21.72262, s_int = 0.0209, s_slope = 0.0831, s_slope_2 = -0.00012999, f_r_int = -11.46, f_r_slope = 0.0835, f_s_int = 2.6204, f_s_slope = 0.01256, f_d_mu = 5.6655, f_d_sd = 2.0734, e_p = 0.15, g_i = 0.5067)), nothing), ContinuousDomain{Float64}(1.02, 624.0, 500), NoCorrection)), (ht = ContinuousDomain{Float64}(1.02, 624.0, 500), b = DiscreteDomain([:seeds])))
+
 ## Lowering to Concrete Matrices
 
 Materialise the mega-kernels and verify against published values:
 
-```@example ipm
+``` julia
 K_ctrl = materialize(mega_ctrl)
 K_cr = materialize(mega_cr)
 
@@ -223,18 +283,21 @@ e_cr = eigen(K_cr)
 λ_cr = real(e_cr.values[argmax(real.(e_cr.values))])
 ```
 
-```@example ipm
-println("Control:  λ = ", round(λ_ctrl, digits=4), "  (published ≈ 1.22)")
-println("CR:       λ = ", round(λ_cr, digits=4), "  (published ≈ 1.26)")
-```
+    1.2586382026950855
+
+    Control:  λ = 1.2221  (published ≈ 1.22)
+    CR:       λ = 1.2586  (published ≈ 1.26)
 
 ## Left Kan Extension: IPM → MPM
 
-The **left Kan extension** discretises a continuous kernel function into a matrix using the midpoint rule. This is the standard IPM-to-MPM translation.
+The **left Kan extension** discretises a continuous kernel function into
+a matrix using the midpoint rule. This is the standard IPM-to-MPM
+translation.
 
-We demonstrate convergence of $\lambda$ as the mesh refines, using just the CC (survival-growth) block:
+We demonstrate convergence of $\lambda$ as the mesh refines, using just
+the CC (survival-growth) block:
 
-```@example ipm
+``` julia
 # Reference: high-resolution CC block
 cc_fn(z_new, z) = P_kernel(z_new, z, ctrl)
 ref_domain = ContinuousDomain(L, U, 500)
@@ -254,15 +317,26 @@ for nb in [5, 10, 20, 50, 100, 200, 500]
 end
 ```
 
+    Convergence of λ for CC block (survival-growth):
+
+      n_bins │    λ      │  |Δλ| from ref
+     ────────┼───────────┼─────────────────
+          5 │  2.417159 │            1.4
+         10 │  1.228906 │           0.24
+         20 │  0.993638 │        0.00041
+         50 │  0.993228 │         1.6e-6
+        100 │  0.993227 │         3.8e-7
+        200 │  0.993227 │         8.4e-8
+        500 │  0.993227 │            0.0 ← reference
+
 ## Right Kan Extension: MPM → IPM
 
-The **right Kan extension** constructs a piecewise-constant kernel from a matrix — the most conservative continuous representation of an MPM:
+The **right Kan extension** constructs a piecewise-constant kernel from
+a matrix — the most conservative continuous representation of an MPM:
 
-```math
-K_{\mathrm{pw}}(z', z) = \frac{A_{ij}}{h} \quad \text{where } z \in B_j,\; z' \in B_i
-```
+$$K_{\mathrm{pw}}(z', z) = \frac{A_{ij}}{h} \quad \text{where } z \in B_j,\; z' \in B_i$$
 
-```@example ipm
+``` julia
 # Discretise at n=20, then reconstruct
 dom_20 = ContinuousDomain(L, U, 20)
 A_20 = left_kan_extension(cc_fn, dom_20)
@@ -282,11 +356,22 @@ for (zn, zv) in [(50.0, 50.0), (100.0, 200.0), (300.0, 300.0), (500.0, 400.0)]
 end
 ```
 
+    Round trip: IPM → MPM(n=20) → piecewise IPM
+
+      (z', z)          │ K_original  │ K_piecewise │  |Δ|
+     ──────────────────┼─────────────┼─────────────┼───────
+      ( 50.0,  50.0)     │    0.018777 │    0.018775 │ 3.0e-6
+      (100.0, 200.0)     │         0.0 │         0.0 │ 0.0
+      (300.0, 300.0)     │    0.019298 │    0.019294 │ 4.0e-6
+      (500.0, 400.0)     │         0.0 │         0.0 │ 0.0
+
 ### Adjunction Errors
 
-The adjunction $\mathrm{Lan}_D \dashv D^* \dashv \mathrm{Ran}_D$ has a **unit** (MPM self-consistency) and **counit** (round-trip approximation quality):
+The adjunction $\mathrm{Lan}_D \dashv D^* \dashv \mathrm{Ran}_D$ has a
+**unit** (MPM self-consistency) and **counit** (round-trip approximation
+quality):
 
-```@example ipm
+``` julia
 function adjunction_errors(kernel_fn, domain_n)
     A = left_kan_extension(kernel_fn, domain_n)
     K_pw = right_kan_extension(A, domain_n)
@@ -325,11 +410,26 @@ println("Unit η ≈ 0:  midpoint rule is self-consistent under round-trip")
 println("Counit ε → 0: piecewise IPM converges to original as bins refine")
 ```
 
+      n_bins │ Unit (η)    │ Counit (ε)  │ |λ - λ_ref|
+     ────────┼─────────────┼─────────────┼────────────
+          5 │         0.0 │         3.9 │        1.4
+         10 │         0.0 │         2.2 │       0.24
+         20 │         0.0 │         1.1 │    0.00041
+         50 │         0.0 │        0.46 │     1.6e-6
+        100 │         0.0 │        0.21 │     3.8e-7
+        200 │         0.0 │     9.3e-17 │     8.4e-8
+
+    Unit η ≈ 0:  midpoint rule is self-consistent under round-trip
+    Counit ε → 0: piecewise IPM converges to original as bins refine
+
 ## Stratification: Spatial Extension
 
-**Stratification** extends a single-patch model to multiple spatial patches. In the categorical framework, this is a **pullback** in a slice category: local demography is replicated across patches and weighted by dispersal probabilities.
+**Stratification** extends a single-patch model to multiple spatial
+patches. In the categorical framework, this is a **pullback** in a slice
+category: local demography is replicated across patches and weighted by
+dispersal probabilities.
 
-```@example ipm
+``` julia
 # Materialise the control CC block
 K_cc_ctrl = materialize(PKernel(
     CustomVitalRate(z -> survival(z, ctrl)),
@@ -343,31 +443,32 @@ K_strat_sym = stratify(K_cc_ctrl, D_sym)
 λ_strat_sym = maximum(real.(eigvals(K_strat_sym)))
 ```
 
-```@example ipm
-println("Symmetric dispersal (90% stay, 10% move):")
-println("  Single-patch λ = ", round(λ_ref, digits=6))
-println("  Two-patch λ    = ", round(λ_strat_sym, digits=6))
-println("  Ratio: ", round(λ_strat_sym / λ_ref, digits=6),
-    "  (≈ 1.0 for identical patches)")
-```
+    0.9932267862183801
 
-```@example ipm
+    Symmetric dispersal (90% stay, 10% move):
+      Single-patch λ = 0.993227
+      Two-patch λ    = 0.993227
+      Ratio: 1.0  (≈ 1.0 for identical patches)
+
+``` julia
 # Asymmetric dispersal: source-sink dynamics
 D_asym = [0.95 0.20; 0.05 0.80]
 K_strat_asym = stratify(K_cc_ctrl, D_asym)
 λ_strat_asym = maximum(real.(eigvals(K_strat_asym)))
 ```
 
-```@example ipm
-println("Asymmetric dispersal (source-sink):")
-println("  Two-patch λ = ", round(λ_strat_asym, digits=6))
-```
+    0.9932267862183816
+
+    Asymmetric dispersal (source-sink):
+      Two-patch λ = 0.993227
 
 ## Coarsening via Pushforward
 
-Given a fine discretisation, **coarsening** aggregates bins to produce a lower-resolution matrix. This is the pushforward (left Kan extension) along a coarsening map.
+Given a fine discretisation, **coarsening** aggregates bins to produce a
+lower-resolution matrix. This is the pushforward (left Kan extension)
+along a coarsening map.
 
-```@example ipm
+``` julia
 # Fine: 100 bins, coarse: 20 bins
 fine_domain = ContinuousDomain(L, U, 100)
 coarse_domain = ContinuousDomain(L, U, 20)
@@ -384,20 +485,25 @@ A_direct_20 = left_kan_extension(cc_fn, coarse_domain)
 λ_direct_20 = maximum(real.(eigvals(A_direct_20)))
 ```
 
-```@example ipm
-println("Fine (n=100):              λ = ", round(λ_fine, digits=6))
-println("Coarsened via Lan (n=20):  λ = ", round(λ_coarsened, digits=6))
-println("Direct at n=20:            λ = ", round(λ_direct_20, digits=6))
-println("Reference (n=500):         λ = ", round(λ_ref, digits=6))
-```
+    0.9936376748400761
+
+    Fine (n=100):              λ = 0.993227
+    Coarsened via Lan (n=20):  λ = 0.992263
+    Direct at n=20:            λ = 0.993638
+    Reference (n=500):         λ = 0.993227
 
 ### Coarsening with Catlab FinFunction
 
-General `FinFunction`-based coarsening (including measure-weighted functorial coarsening `coarsen(A, f, weights)` that composes strictly under unequal fibre sizes and preserves the Perron–Frobenius eigenvalue exactly when weighted by the right eigenvector) is provided by `CategoricalPopulationDynamics.jl`:
+The same coarsening can be expressed categorically using a Catlab
+`FinFunction` $f: \text{FinSet}(100) \to \text{FinSet}(20)$, forming the
+pushforward aggregation matrix $Q_{c,i} = \mathbf{1}[f(i)=c]$ and
+uniform-measure prolongation matrix
+$R_{i,c} = \mathbf{1}[f(i)=c] / |f^{-1}(c)|$ so that
+$A_{\text{coarse}} = Q A_{\text{fine}} R$ (in
+`CategoricalPopulationDynamics.jl`, `coarsen(A, coarsening_map)` wraps
+this directly for arbitrary `FinFunction`s):
 
-```julia
-using CategoricalPopulationDynamics
-
+``` julia
 n_fine = 100
 n_coarse = 20
 bins_per_coarse = n_fine ÷ n_coarse
@@ -408,17 +514,49 @@ coarsening_map = FinFunction(
     n_coarse
 )
 
-A_coarsened_ff = coarsen(A_fine, coarsening_map)
-isapprox(A_coarsened, A_coarsened_ff)  # true
+Q = zeros(n_coarse, n_fine)
+R = zeros(n_fine, n_coarse)
+for i in 1:n_fine
+    c = coarsening_map(i)
+    Q[c, i] = 1.0
+    R[i, c] = 1.0 / bins_per_coarse
+end
+A_coarsened_ff = Q * A_fine * R
 ```
+
+    20×20 Matrix{Float64}:
+     0.47101       0.16639       0.00994618    …  1.76808e-149  4.19642e-168
+     0.286652      0.502767      0.170124         7.37719e-133  1.69185e-150
+     0.0312954     0.290234      0.504189         3.09913e-117  6.86691e-134
+     0.000520691   0.0303966     0.285522         1.311e-102    2.80613e-118
+     1.11963e-6    0.000489413   0.0292829        5.58557e-89   1.15464e-103
+     2.79086e-10   1.0225e-6     0.000460567   …  2.39756e-76   4.78468e-90
+     7.58907e-15   2.47948e-10   9.38246e-7       1.03734e-64   1.9973e-77
+     2.17759e-20   6.5607e-15    2.21615e-10      4.52764e-54   8.40237e-66
+     6.47063e-27   1.83177e-20   5.70872e-15      1.99599e-44   3.5647e-55
+     1.96937e-34   5.296e-27     1.55125e-20      8.90537e-36   1.52677e-45
+     6.09892e-43   1.56824e-34   4.36421e-27   …  4.03408e-28   6.61308e-37
+     1.91412e-52   4.72504e-43   1.2574e-34       1.86506e-21   2.90478e-29
+     6.0728e-63    1.4427e-52    3.68591e-43      8.87591e-16   1.29974e-22
+     1.94461e-74   4.45292e-63   1.09491e-52      4.41111e-11   5.96844e-17
+     6.27872e-87   1.38717e-74   3.28773e-63      2.34712e-7    2.84841e-12
+     2.04286e-100  4.35723e-87   9.96385e-75   …  0.000139851   1.44442e-8
+     6.69522e-115  1.37916e-100  3.04472e-87      0.0101228     8.10495e-6
+     2.20975e-130  4.39722e-115  9.37545e-101     0.101746      0.000542735
+     7.3435e-147   1.41186e-130  2.90799e-115     0.166182      0.00492639
+     2.45699e-164  4.56444e-147  9.08325e-131     0.0483254     0.0070497
+
+    Coarsened via FinFunction matches domain-based: true
 
 ## Functorial Semantics
 
-The same abstract demographic model can be interpreted via different **functors** — each producing a different analysis from the same specification. This is "one model, multiple analyses".
+The same abstract demographic model can be interpreted via different
+**functors** — each producing a different analysis from the same
+specification. This is “one model, multiple analyses”.
 
 ### F_det: Deterministic Projection
 
-```@example ipm
+``` julia
 # Dominant eigenvalue and stable distribution
 idx = argmax(real.(e_ctrl.values))
 w = abs.(real.(e_ctrl.vectors[:, idx]))
@@ -434,9 +572,14 @@ peak_idx = argmax(w_ht)
 println("  Stable height distribution peak at z ≈ ", round(z[peak_idx], digits=1), " cm")
 ```
 
+    F_det (deterministic projection):
+      λ = 1.2221
+      Population growing
+      Stable height distribution peak at z ≈ 5.4 cm
+
 ### F_sens: Sensitivity and Elasticity
 
-```@example ipm
+``` julia
 # Sensitivity matrix
 e_ctrl_t = eigen(transpose(K_ctrl))
 idx_t = argmax(real.(e_ctrl_t.values))
@@ -454,22 +597,19 @@ E_DC = E[1:n_ht, (n_ht+1):(n_ht+n_b)]
 E_DD = E[(n_ht+1):(n_ht+n_b), (n_ht+1):(n_ht+n_b)]
 ```
 
-```@example ipm
-println("F_sens (elasticity analysis):")
-println("  Total elasticity:  ", round(sum(E), digits=4), "  (should ≈ 1.0)")
-println("  CC (survive-grow): ", round(sum(E_CC), digits=4),
-    "  (", round(100*sum(E_CC), digits=1), "%)")
-println("  CD (to seedbank):  ", round(sum(E_CD), digits=4),
-    "  (", round(100*sum(E_CD), digits=1), "%)")
-println("  DC (from seedbank):", round(sum(E_DC), digits=4),
-    "  (", round(100*sum(E_DC), digits=1), "%)")
-println("  DD (stay in bank): ", round(sum(E_DD), digits=4),
-    "  (", round(100*sum(E_DD), digits=1), "%)")
-```
+    1×1 Matrix{Float64}:
+     0.0
+
+    F_sens (elasticity analysis):
+      Total elasticity:  1.0  (should ≈ 1.0)
+      CC (survive-grow): 0.8901  (89.0%)
+      CD (to seedbank):  0.055  (5.5%)
+      DC (from seedbank):0.055  (5.5%)
+      DD (stay in bank): 0.0  (0.0%)
 
 ### F_stoch: Stochastic Simulation
 
-```@example ipm
+``` julia
 # Stochastic projection using the full mega-kernel
 n0 = vcat(uniform_population(ht_domain), [20.0])
 prob = IPMProblem(GeneralIPM(), mega_ctrl, (ht=ht_domain, b=b_domain),
@@ -480,17 +620,18 @@ sol = solve(prob)
 mean_λ = exp(mean(log.(sol.lambdas[5:end])))
 ```
 
-```@example ipm
-println("F_stoch (stochastic projection):")
-println("  Geometric mean λ (after burn-in) = ", round(mean_λ, digits=4))
-println("  Asymptotic λ                     = ", round(λ_ctrl, digits=4))
-```
+    1.2102277677043465
+
+    F_stoch (stochastic projection):
+      Geometric mean λ (after burn-in) = 1.2102
+      Asymptotic λ                     = 1.2221
 
 ## Commutation: Discretise then Stratify = Stratify then Discretise
 
-Because the Kan extension is functorial, it commutes with stratification:
+Because the Kan extension is functorial, it commutes with
+stratification:
 
-```@example ipm
+``` julia
 n_comm = 50
 dom_comm = ContinuousDomain(L, U, n_comm)
 
@@ -515,20 +656,23 @@ end
 comm_error = norm(A_path1 - A_path2) / norm(A_path1)
 ```
 
-```@example ipm
-println("Commutation: ||Path1 - Path2|| / ||Path1|| = ", round(comm_error, sigdigits=2))
-println("Commutes: ", comm_error < 1e-12)
-```
+    8.920042857038383e-17
+
+    Commutation: ||Path1 - Path2|| / ||Path1|| = 8.9e-17
+    Commutes: true
 
 ## Summary of Categorical Constructions
 
 | Construction | Category theory | Function | What it does |
-|---|---|---|---|
+|----|----|----|----|
 | Kernel composition | Operadic algebra (UWD) | `compose_from_uwd` / `compose_kernels` | Sum sub-kernels sharing trait axes |
 | IPM → MPM | Left Kan extension | `left_kan_extension` | Discretise kernel → matrix |
 | MPM → IPM | Right Kan extension | `right_kan_extension` | Matrix → piecewise kernel |
 | Spatial model | Pullback (stratification) | `stratify` | Local dynamics + dispersal |
 | Bin aggregation | Pushforward | `coarsen` | Fine → coarse matrix |
-| Multiple analyses | Functorial semantics | `solve`, `sensitivity`, ... | One model, many outputs |
+| Multiple analyses | Functorial semantics | `solve`, `sensitivity`, … | One model, many outputs |
 
-`IntegralProjectionModels.jl` re-exports these core operations from `StructuredPopulationCore` without requiring Catlab. When Catlab is loaded, `IntegralProjectionModelsCatlabExt` adds `compose_from_uwd` on `ContinuousDomain`; for `FinFunction`-based (including measure-weighted functorial) coarsening and true UWD-wired community composition, use `CategoricalPopulationDynamics.jl`.
+The `IntegralProjectionModels.categorical` module provides these
+operations without requiring Catlab. When Catlab is loaded, the
+extension adds UWD evaluation (`compose_from_uwd`) and
+`FinFunction`-based coarsening.

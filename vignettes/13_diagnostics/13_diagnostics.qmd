@@ -29,6 +29,8 @@ using Plots
 
 ## A reference monocarp model
 
+We rebuild vignette 01's *Oenothera* monocarp model using built-in vital-rate types (see `?LogisticFecundityRate` for argument order). Because *Oenothera* is monocarpic, effective survival in the $P$ kernel multiplies survival $s(z)$ by the non-flowering probability $1 - p_b(z)$, and seedling establishment $p_r = 0.007$ scales seed production via `seed_int + log(p_r)`:
+
 ```{julia}
 surv_int = -0.65; surv_z = 0.75
 flow_int = -18.0; flow_z = 6.9
@@ -41,9 +43,11 @@ L_, U_ = -2.65, 4.5
 m = 200
 domain = ContinuousDomain(L_, U_, m)
 
-surv = LinearSurvival(surv_int, surv_z)
+surv_base = LinearSurvival(surv_int, surv_z)
+flow_prob = LinearSurvival(flow_int, flow_z)
+surv = CustomVitalRate(z -> surv_base(z) * (1.0 - flow_prob(z)))
 grow = NormalGrowth(grow_int, grow_z, grow_sd)
-fec  = LogisticFecundityRate(flow_int, flow_z, seed_int, seed_z, rcsz_int, rcsz_sd)
+fec  = LogisticFecundityRate(flow_int, flow_z, seed_int + log(p_r), seed_z, rcsz_int, rcsz_sd)
 
 P = PKernel(surv, grow, domain)
 F = FKernel(fec,  domain)
@@ -53,6 +57,9 @@ n0 = normal_population(domain, 0.0, 1.0)
 prob = IPMProblem(SimpleIPM(), DensityIndependent(), Deterministic(),
                   K_kernel, domain, n0, (0, 100))
 sol = solve(prob)
+λ = lambda(sol)
+@assert isapprox(λ, 1.0593; atol=1e-3)  # matches vignette 01 and ipmr
+println("λ = ", round(λ, digits=5))
 ```
 
 The solution object has type `IPMSolution`, which is a subtype of the shared
@@ -197,6 +204,7 @@ rate set by the damping ratio. Plotting cosine similarity of $n_t$ vs. $w$
 makes that visible:
 
 ```{julia}
+#| fig-alt: "Line plot of cosine similarity between population state n_t and stable size distribution w over time steps 0 to 100, showing rapid convergence toward 1."
 sim(a, b) = (a ⋅ b) / (norm(a) * norm(b))
 sims = [sim(sol.u[t], w) for t in eachindex(sol.u)]
 plot(sol.t, sims, lw=2, xlabel="t", ylabel="cos(n_t, w)",

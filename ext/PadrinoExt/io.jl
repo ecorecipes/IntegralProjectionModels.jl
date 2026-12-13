@@ -113,6 +113,8 @@ function _column_types(tab_name::String)
         return Dict(:lower => Float64, :upper => Float64)
     elseif tab_name == "StateVectors"
         return Dict(:n_bins => Int)
+    elseif tab_name == "TestTargets"
+        return Dict(:target_value => Float64)
     end
     return Dict{Symbol, Type}()
 end

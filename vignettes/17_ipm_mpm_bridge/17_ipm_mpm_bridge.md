@@ -222,8 +222,8 @@ println("Net reproductive rate R₀ = ", round(R0; digits = 4))
 println("Generation time T        = ", round(T_g; digits = 4))
 ```
 
-    Net reproductive rate R₀ = 0.0992
-    Generation time T        = 9.7737
+    Net reproductive rate R₀ = 0.5138
+    Generation time T        = 2.8177
 
 ## Mesh convergence
 

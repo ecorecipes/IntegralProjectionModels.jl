@@ -95,18 +95,38 @@ end
     _pdb_test_targets(pdb::PadrinoDB; ipm_id=nothing)
 
 Return test target values for validation.
-PADRINO stores lambda and other targets in the Metadata table.
+Reads from the PADRINO `TestTargets` table (joining `species_accepted` from `Metadata`
+when available), falling back to `Metadata` if `TestTargets` is absent.
 """
 function _pdb_test_targets(pdb::IPM.PadrinoDB; ipm_id = nothing)
+    tt = _get_table(pdb, "TestTargets")
     md = _get_metadata(pdb)
-    DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
 
-    if ipm_id !== nothing
-        ids = ipm_id isa String ? [ipm_id] : ipm_id
-        md = DataFrames.subset(md, :ipm_id => x -> x .∈ Ref(ids))
+    if DataFrames.nrow(tt) > 0 && :ipm_id in DataFrames.propertynames(tt)
+        df = tt
+        if ipm_id !== nothing
+            ids = ipm_id isa AbstractString ? [String(ipm_id)] : String.(ipm_id)
+            df = DataFrames.subset(df, :ipm_id => x -> String.(x) .∈ Ref(ids))
+        end
+        if DataFrames.nrow(md) > 0 && :ipm_id in DataFrames.propertynames(md) &&
+                :species_accepted in DataFrames.propertynames(md)
+            sp_map = Dict{String, Any}(
+                String(r.ipm_id) => r.species_accepted for r in DataFrames.eachrow(md)
+            )
+            species_col = [get(sp_map, String(id), missing) for id in df.ipm_id]
+            out = DataFrames.copy(df)
+            DataFrames.insertcols!(out, 2, :species_accepted => species_col)
+            return out
+        end
+        return DataFrames.copy(df)
     end
 
-    # Test targets are typically stored as lambda values
+    DataFrames.nrow(md) == 0 && return DataFrames.DataFrame()
+    if ipm_id !== nothing
+        ids = ipm_id isa AbstractString ? [String(ipm_id)] : String.(ipm_id)
+        md = DataFrames.subset(md, :ipm_id => x -> String.(x) .∈ Ref(ids))
+    end
+
     target_cols = intersect(
         DataFrames.propertynames(md),
         [:ipm_id, :species_accepted, :lambda]

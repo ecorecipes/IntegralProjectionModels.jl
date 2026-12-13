@@ -47,9 +47,10 @@ println("# tables              = ", length(pdb.tables))
     [ Info: Downloading ParameterValues...
     [ Info: Downloading EnvironmentalVariables...
     [ Info: Downloading ParSetIndices...
+    [ Info: Downloading TestTargets...
     typeof(pdb).name.name = PadrinoDB
     pdb isa PadrinoDB     = true
-    # tables              = 10
+    # tables              = 11
 
 We restrict ourselves to a small subset of well-known models so the rest
 of the vignette stays fast.
@@ -64,22 +65,23 @@ println("subset species: ", pdb_species(sub))
 
 ## Inspecting test targets
 
-`pdb_test_targets` extracts the published validation targets from the
-`Metadata` table. Each row pairs an `ipm_id` with the expected $\lambda$
-value (and species name when available).
+`pdb_test_targets` extracts the published validation targets from
+PADRINO’s `TestTargets` table (joined with `species_accepted` from
+`Metadata`). Each row pairs an `ipm_id` with its `target_name` (such as
+`"lambda"`), expected `target_value`, and reported `precision`.
 
 ``` julia
 targets = pdb_test_targets(sub)
 targets
 ```
 
-<div><div style = "float: left;"><span>2×2 DataFrame</span></div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+<div><div style = "float: left;"><span>2×5 DataFrame</span></div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
 
-| Row | ipm_id  | species_accepted       |
-|----:|:--------|:-----------------------|
-|     | String7 | String                 |
-|   1 | aaa310  | Aconitum_noveboracense |
-|   2 | aaa341  | Lonicera_maackii       |
+| Row | ipm_id  | species_accepted       | target_name | target_value | precision |
+|----:|:--------|:-----------------------|:------------|-------------:|----------:|
+|     | String7 | String                 | String31    |      Float64 |     Int64 |
+|   1 | aaa310  | Aconitum_noveboracense | lambda      |        0.967 |         2 |
+|   2 | aaa341  | Lonicera_maackii       | lambda      |         1.15 |         2 |
 
 </div>
 
@@ -89,12 +91,12 @@ Filtering by id works the same as in the other `pdb_*` queries:
 pdb_test_targets(sub; ipm_id="aaa310")
 ```
 
-<div><div style = "float: left;"><span>1×2 DataFrame</span></div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
+<div><div style = "float: left;"><span>1×5 DataFrame</span></div><div style = "clear: both;"></div></div><div class = "data-frame" style = "overflow-x: scroll;">
 
-| Row | ipm_id  | species_accepted       |
-|----:|:--------|:-----------------------|
-|     | String7 | String                 |
-|   1 | aaa310  | Aconitum_noveboracense |
+| Row | ipm_id  | species_accepted       | target_name | target_value | precision |
+|----:|:--------|:-----------------------|:------------|-------------:|----------:|
+|     | String7 | String                 | String31    |      Float64 |     Int64 |
+|   1 | aaa310  | Aconitum_noveboracense | lambda      |        0.967 |         2 |
 
 </div>
 
@@ -144,8 +146,8 @@ report
 | Row | ipm_id | species | expected_lambda | computed_lambda | abs_error | matches |
 |---:|:---|:---|---:|---:|---:|---:|
 |  | String | String | Float64? | Float64? | Float64? | Bool |
-| 1 | aaa310 | Aconitum_noveboracense | missing | 0.962387 | missing | false |
-| 2 | aaa341 | Lonicera_maackii | missing | 1.15808 | missing | false |
+| 1 | aaa310 | Aconitum_noveboracense | 0.967 | 0.962387 | 0.00461251 | true |
+| 2 | aaa341 | Lonicera_maackii | 1.15 | 1.15808 | 0.00808301 | true |
 
 </div>
 
@@ -159,14 +161,14 @@ println("models matching λ  = ", n_ok)
 ```
 
     models checked     = 2
-    models matching λ  = 0
+    models matching λ  = 2
 
 ## Summary
 
 - `PadrinoDB` and `PadrinoModel` are the two concrete types that anchor
   the PADRINO interop layer.
 - `pdb_test_targets` exposes the curated $\lambda$ values stored in
-  `Metadata`.
+  PADRINO’s `TestTargets` table.
 - `pdb_validate` is the one-call regression check: build → solve →
   compare → tidy DataFrame. Use it whenever you change parsing, eviction
   handling, or vital-rate compilation in the PADRINO extension to
