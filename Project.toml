@@ -31,7 +31,7 @@ Turing = "fce5fe82-541a-59a6-adf8-730c64b5f9a0"
 EcologicalInterfaces = {rev = "main", url = "https://github.com/ecorecipes/EcologicalInterfaces.jl"}
 MatrixProjectionModels = {url = "https://github.com/ecorecipes/MatrixProjectionModels.jl"}
 ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceCore.jl"}
-StructuredPopulationCore = {rev = "main", url = "https://github.com/ecorecipes/ProjectionModels.jl"}
+StructuredPopulationCore = {rev = "main", url = "https://github.com/ecorecipes/StructuredPopulationCore.jl"}
 
 [extensions]
 IntegralProjectionModelsCatlabExt = "Catlab"

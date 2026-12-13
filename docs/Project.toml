@@ -15,4 +15,4 @@ Documenter = "1"
 [sources]
 IntegralProjectionModels = {path = ".."}
 MatrixProjectionModels = {url = "https://github.com/ecorecipes/MatrixProjectionModels.jl"}
-StructuredPopulationCore = {url = "https://github.com/ecorecipes/ProjectionModels.jl"}
+StructuredPopulationCore = {url = "https://github.com/ecorecipes/StructuredPopulationCore.jl"}

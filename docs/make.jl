@@ -9,7 +9,7 @@ makedocs(;
     remotes = Dict(
         pkgdir(StructuredPopulationCore) =>
             (
-            Documenter.Remotes.GitHub("ecorecipes", "ProjectionModels.jl"),
+            Documenter.Remotes.GitHub("ecorecipes", "StructuredPopulationCore.jl"),
             "main",
         )
     ),
