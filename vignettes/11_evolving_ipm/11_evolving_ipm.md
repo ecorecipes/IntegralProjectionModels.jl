@@ -1,20 +1,12 @@
----
-author:
-- Simon Frost
-authors:
-- Simon Frost
-engines:
-- path: /Applications/quarto/share/extension-subtrees/julia-engine/\_extensions/julia-engine/julia-engine.js
-title: "Evolving IPMs: Evolutionary Demography"
-toc-title: Table of contents
----
+# Evolving IPMs: Evolutionary Demography
+Simon Frost
 
 ## Overview
 
 This vignette implements the **evolving integral projection model** from
 Rees & Ellner (2016, *Methods in Ecology and Evolution*), which links
-demography with evolution. The key idea is to track a heritable trait
---- the flowering intercept $\beta_0$ --- alongside body size $z$ in a
+demography with evolution. The key idea is to track a heritable trait —
+the flowering intercept $\beta_0$ — alongside body size $z$ in a
 two-dimensional IPM.
 
 The model is based on the monocarpic perennial *Oenothera glazioviana*
@@ -40,22 +32,19 @@ We cover:
 
 ## Setup
 
-::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 using IntegralProjectionModels
 using Distributions
 using LinearAlgebra
 using Plots
 ```
-:::
 
 ## Model Parameters
 
 Parameters from Kachi & Hirose (1985) and Rees & Rose (2002). Size is on
 a log scale.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 # Survival (logistic regression)
 surv_int = -0.65
 surv_z = 0.75
@@ -81,15 +70,11 @@ seed_z = 2.2
 p_r = 0.007
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
     0.007
-:::
-::::
 
 ## Vital Rate Functions
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 s_z(z) = 1.0 / (1.0 + exp(-(surv_int + surv_z * z)))
 p_bz(z, β₀) = 1.0 / (1.0 + exp(-(β₀ + flow_z * z)))
 G_z1z(z_prime, z) = pdf(Normal(grow_int + grow_z * z, grow_sd), z_prime)
@@ -97,37 +82,33 @@ b_z(z) = exp(seed_int + seed_z * z)
 c_0z1(z_prime) = pdf(Normal(rcsz_int, rcsz_sd), z_prime)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
     c_0z1 (generic function with 1 method)
-:::
-::::
 
 The survival kernel $P$ and fecundity kernel $F$ are:
 
-$$P(z', z; \beta_0) = (1 - p_b(z, \beta_0)) \cdot s(z) \cdot G(z'|z)$$
+$$
+P(z', z; \beta_0) = (1 - p_b(z, \beta_0)) \cdot s(z) \cdot G(z'|z)
+$$
 
-$$F(z', z; \beta_0) = p_b(z, \beta_0) \cdot b(z) \cdot p_r \cdot c_0(z')$$
+$$
+F(z', z; \beta_0) = p_b(z, \beta_0) \cdot b(z) \cdot p_r \cdot c_0(z')
+$$
 
-Note that flowering is fatal in monocarps --- only non-flowering plants
+Note that flowering is fatal in monocarps — only non-flowering plants
 enter the P kernel.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 P_z1z(z_prime, z, β₀) = (1.0 - p_bz(z, β₀)) * s_z(z) * G_z1z(z_prime, z)
 F_z1z(z_prime, z, β₀) = p_bz(z, β₀) * b_z(z) * p_r * c_0z1(z_prime)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
     F_z1z (generic function with 1 method)
-:::
-::::
 
 ## Part 1: Building the 1D IPM
 
 First, we build the standard 1D IPM for a fixed genotype $\beta_0$.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 L_z = -5.5
 U_z = 6.5
 n_z = 100
@@ -137,13 +118,9 @@ z = meshpoints(domain_z)
 h_z = step_size(domain_z)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
     0.12
-:::
-::::
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Build the 1D kernel matrix for a given flowering intercept β₀
 and recruitment probability p_r.
@@ -164,22 +141,15 @@ function build_kernel(z, h_z, β₀, pr)
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.build_kernel
-:::
-::::
+    build_kernel (generic function with 1 method)
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 P_mat, F_mat, K_mat = build_kernel(z, h_z, flow_int, p_r)
 λ_default = real(eigvals(K_mat)[end])
 println("λ with default β₀ = $flow_int: ", round(λ_default, digits=4))
 ```
 
-::: {.cell-output .cell-output-stdout}
     λ with default β₀ = -18.0: 1.0687
-:::
-::::
 
 ## Part 2: Fitness Landscapes and ESS
 
@@ -190,8 +160,7 @@ maximizes fitness. With density dependence through a fixed number of
 recruits, the resident population is at equilibrium when $\lambda = 1$.
 This is achieved by adjusting $p_r$ to make $R_0 = 1$.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Compute R₀ for a given parameter set by finding the dominant eigenvalue
 of the next-generation matrix F × N, where N = (I - P)⁻¹.
@@ -204,13 +173,9 @@ function compute_R0(z, h_z, β₀, pr)
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.compute_R0
-:::
-::::
+    compute_R0 (generic function with 1 method)
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Find the equilibrium p_r such that λ = 1 for the resident strategy β₀.
 This is p_r = 1/R₀(p_r=1).
@@ -221,13 +186,9 @@ function equilibrium_pr(z, h_z, β₀)
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.equilibrium_pr
-:::
-::::
+    equilibrium_pr (generic function with 1 method)
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Compute λ for an invader with strategy β₀_inv in a resident
 population with strategy β₀_res (at equilibrium).
@@ -239,16 +200,12 @@ function invader_lambda(z, h_z, β₀_inv, β₀_res)
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.invader_lambda
-:::
-::::
+    invader_lambda (generic function with 1 method)
 
 The **fitness landscape** shows $\lambda$ as a function of $\beta_0$ for
 three different resident strategies:
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 β₀_range = range(-30, -20, length=50)
 residents = [-30.0, -25.0, -20.0]
 colors = [:turquoise, :red, :blue]
@@ -265,10 +222,7 @@ hline!([1.0], color=:black, linestyle=:dash, label=false)
 plt_fitness
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-12-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-12-output-1.svg)
 
 ### Finding the ESS
 
@@ -276,8 +230,7 @@ The ESS is the strategy that cannot be invaded by any mutant. We find it
 iteratively: starting from a resident, find the best invader, make it
 the new resident, and repeat.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Find the ESS flowering intercept by iterative invasion.
 """
@@ -326,10 +279,7 @@ end
 println("ESS flowering intercept: ", round(β₀_ESS, digits=2))
 ```
 
-::: {.cell-output .cell-output-stdout}
     ESS flowering intercept: -24.92
-:::
-::::
 
 The ESS should be approximately $\beta_0 \approx -24.9$, matching Rees &
 Ellner (2016).
@@ -339,8 +289,7 @@ Ellner (2016).
 The PIP shows which invader strategies can invade which resident
 strategies. Regions where $\lambda > 1$ indicate successful invasion.
 
-::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 n_pip = 100
 β_pip = range(-30, -20, length=n_pip)
 pip_matrix = zeros(n_pip, n_pip)
@@ -353,10 +302,8 @@ for (i, β_res) in enumerate(β_pip)
     end
 end
 ```
-:::
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 heatmap(collect(β_pip), collect(β_pip), pip_matrix .> 1.0,
     xlabel="Resident β₀",
     ylabel="Invader β₀",
@@ -367,10 +314,7 @@ plot!([β₀_ESS, β₀_ESS], [-30, -20], color=:red, linestyle=:dash, label="ES
 plot!([-30, -20], [-30, -20], color=:black, linestyle=:dot, label=false)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-15-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-15-output-1.svg)
 
 The PIP shows that the ESS lies at the intersection of the diagonal with
 the boundary between invasible and non-invasible regions.
@@ -381,8 +325,10 @@ The 2D IPM tracks the joint distribution $n(z, \beta_0, t)$ of body size
 and flowering genotype. The iteration follows Rees & Ellner (2016, eqn
 6):
 
-$$n(z', \beta_0, t+1) = \underbrace{P(z', z; \beta_0) \otimes n(z, \beta_0, t)}_{\text{survivors}}
-+ \underbrace{R_{c0}(z') \cdot \frac{\int M(\beta_0, \beta_0^p) S(\beta_0^p) \, d\beta_0^p}{\int S(\beta_0) \, d\beta_0}}_{\text{recruits}}$$
+$$
+n(z', \beta_0, t+1) = \underbrace{P(z', z; \beta_0) \otimes n(z, \beta_0, t)}_{\text{survivors}}
++ \underbrace{R_{c0}(z') \cdot \frac{\int M(\beta_0, \beta_0^p) S(\beta_0^p) \, d\beta_0^p}{\int S(\beta_0) \, d\beta_0}}_{\text{recruits}}
+$$
 
 where
 $S(\beta_0) = \int p_b(z, \beta_0) \, b(z) \, n(z, \beta_0, t) \, dz$ is
@@ -391,8 +337,7 @@ is the Gaussian inheritance kernel.
 
 ### Setup the genotype dimension
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 # Simulation parameters
 n_beta = 100
 n_yrs = 500
@@ -402,13 +347,9 @@ beta_off_sd = 0.5      # mutation standard deviation
 init_beta_sd = 0.7     # initial genetic standard deviation
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
     0.7
-:::
-::::
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Run the 2D evolving IPM for a given initial mean flowering intercept.
 Returns time series of mean and variance of β₀, plus the final state.
@@ -502,18 +443,14 @@ function iterate_2d_ipm(z, h_z, init_beta_mean;
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.iterate_2d_ipm
-:::
-::::
+    iterate_2d_ipm (generic function with 1 method)
 
 ### Run the 2D IPM
 
 We run from two starting points: $\bar{\beta}_0 = -20$ and
 $\bar{\beta}_0 = -30$, following Fig. 2 of Rees & Ellner (2016).
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 sol_minus20 = iterate_2d_ipm(z, h_z, -20.0;
     n_beta=n_beta, n_yrs=n_yrs,
     Recr=Recr, beta_off_sd=beta_off_sd, init_beta_sd=init_beta_sd)
@@ -526,11 +463,8 @@ println("Final mean β₀ (start -20): ", round(sol_minus20.mean_beta[end], digi
 println("Final mean β₀ (start -30): ", round(sol_minus30.mean_beta[end], digits=2))
 ```
 
-::: {.cell-output .cell-output-stdout}
     Final mean β₀ (start -20): -24.83
     Final mean β₀ (start -30): -24.92
-:::
-::::
 
 ## Part 4: Evolutionary Dynamics
 
@@ -538,8 +472,7 @@ println("Final mean β₀ (start -30): ", round(sol_minus30.mean_beta[end], digi
 
 Both populations should converge toward the ESS $\beta_0 \approx -24.9$.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 p1 = plot(1:n_yrs, sol_minus20.mean_beta,
     xlabel="Time", ylabel="Mean β₀",
     title="(a) Mean flowering intercept",
@@ -549,18 +482,14 @@ plot!(1:n_yrs, sol_minus30.mean_beta,
 hline!([β₀_ESS], color=:red, linestyle=:dash, label="ESS ≈ $(round(β₀_ESS, digits=1))")
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-19-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-19-output-1.svg)
 
 ### Variance of genotype over time
 
 The genetic variance initially increases (due to diversifying selection
 or mutation) and then converges to a mutation-selection balance.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 p2 = plot(1:n_yrs, sol_minus20.var_beta,
     xlabel="Time", ylabel="Var(β₀)",
     title="(b) Genetic variance",
@@ -569,25 +498,17 @@ plot!(1:n_yrs, sol_minus30.var_beta,
     label="Start β₀ = -30", color=:turquoise, linewidth=2)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-20-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-20-output-1.svg)
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 plot(p1, p2, layout=(1, 2), size=(900, 400))
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-21-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-21-output-1.svg)
 
 ### Genotype distribution over time
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 # Extract genotype distributions at key time points
 beta20 = sol_minus20.beta
 nt20 = sol_minus20.nt
@@ -666,10 +587,7 @@ plot!(beta_pts, beta_dists[50], label="t = 50", linewidth=2)
 plot!(beta_pts, beta_dists[500], label="t = 500", linewidth=2)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-22-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-22-output-1.svg)
 
 The genotype distribution shifts from the initial mean toward the ESS
 and narrows as it approaches mutation-selection balance.
@@ -681,8 +599,7 @@ through recruitment. The selection gradient
 $\partial \lambda / \partial \beta_0$ tells us the direction and
 strength of selection on the flowering intercept.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Compute selection gradient dλ/dβ₀ by finite differences,
 and decompose into survival and fecundity components.
@@ -726,10 +643,7 @@ function selection_gradient(z, h_z, β₀; δ=1e-5)
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.selection_gradient
-:::
-::::
+    selection_gradient (generic function with 1 method)
 
 ### Selection trajectories
 
@@ -737,8 +651,7 @@ We compute the selection gradient at each time step along the
 evolutionary trajectory of the 2D IPM (using the mean $\beta_0$ at each
 time).
 
-::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 # Compute selection components along the trajectory
 n_sel = min(n_yrs, 500)
 sel_total_20 = zeros(n_sel)
@@ -752,10 +665,8 @@ for t in 1:n_sel
     sel_fec_20[t] = sg.dW_fec
 end
 ```
-:::
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 plot(1:n_sel, sel_total_20, label="Total", color=:black, linewidth=2,
     xlabel="Time", ylabel="Selection (dλ/dβ₀)",
     title="Selection decomposition (start β₀ = -20)")
@@ -764,10 +675,7 @@ plot!(1:n_sel, sel_fec_20, label="Recruitment", color=:turquoise)
 hline!([0.0], color=:gray, linestyle=:dash, label=false)
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-25-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-25-output-1.svg)
 
 Selection through survival is negative (flowering is fatal, so higher
 flowering probability reduces survival). Selection through recruitment
@@ -777,17 +685,18 @@ $\beta_0$ toward the ESS where the total selection gradient is zero.
 ## Part 6: Approximating Evolutionary Dynamics
 
 The mean trait dynamics can be approximated without the full 2D IPM
-using the "breeder's equation" for IPMs (Iwasa, Pomiankowski & Nee 1991;
+using the “breeder’s equation” for IPMs (Iwasa, Pomiankowski & Nee 1991;
 Rees & Ellner 2016 eqn 18):
 
-$$\Delta \bar{\beta}_0 = \sigma^2 \frac{W'(\bar{\beta}_0)}{\bar{W}}$$
+$$
+\Delta \bar{\beta}_0 = \sigma^2 \frac{W'(\bar{\beta}_0)}{\bar{W}}
+$$
 
 where $\sigma^2$ is the genetic variance,
 $W(\beta_0) = \lambda(\beta_0)$ is the fitness function, and
 $\bar{W} \approx 1$ at demographic equilibrium.
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 """
 Approximate mean β₀ dynamics using the selection gradient and
 genetic variance from the 2D IPM.
@@ -810,13 +719,9 @@ function approx_mean_dynamics(z, h_z, init_beta_mean, var_beta_series; n_yrs=500
 end
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-    Main.Notebook.approx_mean_dynamics
-:::
-::::
+    approx_mean_dynamics (generic function with 1 method)
 
-:::: {.cell execution_count="1"}
-``` {.julia .cell-code}
+``` julia
 approx_20 = approx_mean_dynamics(z, h_z, -20.0, sol_minus20.var_beta; n_yrs=n_yrs)
 approx_30 = approx_mean_dynamics(z, h_z, -30.0, sol_minus30.var_beta; n_yrs=n_yrs)
 
@@ -831,10 +736,7 @@ plot!(1:n_yrs, approx_30, label=false, color=:red, linestyle=:dash, linewidth=2)
 hline!([β₀_ESS], color=:gray, linestyle=:dot, label="ESS")
 ```
 
-::: {.cell-output .cell-output-display execution_count="1"}
-![](11_evolving_ipm_files/figure-markdown/cell-27-output-1.svg)
-:::
-::::
+![](11_evolving_ipm_files/figure-commonmark/cell-27-output-1.svg)
 
 The approximation (dashed red) closely tracks the 2D IPM (solid lines),
 confirming that the selection gradient approximation captures the
@@ -847,7 +749,7 @@ Ellner (2016):
 
 1.  **Fitness landscapes**: $\lambda(\beta_0)$ is a concave function
     with a maximum at the ESS $\approx -24.9$
-2.  **ESS**: Found by iterative invasion --- the flowering strategy that
+2.  **ESS**: Found by iterative invasion — the flowering strategy that
     cannot be invaded
 3.  **PIP**: The pairwise invasibility plot confirms convergence
     stability of the ESS
@@ -858,7 +760,7 @@ Ellner (2016):
 6.  **Genetic variance**: Maintained at mutation-selection balance
 7.  **Selection decomposition**: Opposing selection through survival
     (negative) and recruitment (positive)
-8.  **Gaussian approximation**: The breeder's equation accurately
+8.  **Gaussian approximation**: The breeder’s equation accurately
     predicts mean trait dynamics
 
 The 2D evolving IPM provides a powerful framework for studying
@@ -870,12 +772,12 @@ its IPM analog.
 
 - Rees, M. & Ellner, S.P. (2016) Evolving integral projection models:
   evolutionary demography meets eco-evolutionary dynamics. *Methods in
-  Ecology and Evolution*, **7**, 157--170.
+  Ecology and Evolution*, **7**, 157–170.
 - Kachi, N. & Hirose, T. (1985) Population dynamics of *Oenothera
   glazioviana* in a sand-dune system. *Journal of Ecology*, **73**,
-  887--901.
+  887–901.
 - Rees, M. & Rose, K.E. (2002) Evolution of flowering strategies in
   *Oenothera glazioviana*. *Proceedings of the Royal Society B*,
-  **269**, 1509--1515.
+  **269**, 1509–1515.
 - Iwasa, Y., Pomiankowski, A. & Nee, S. (1991) The evolution of costly
-  mate preferences. *Evolution*, **45**, 1431--1442.
+  mate preferences. *Evolution*, **45**, 1431–1442.

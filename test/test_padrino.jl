@@ -174,6 +174,31 @@ using Distributions
                     @test findfirst(==("a"), order) < findfirst(==("c"), order)
                     @test findfirst(==("b"), order) < findfirst(==("c"), order)
                 end
+
+                @testset "TestTargets lookup and validation" begin
+                    md_df = DataFrames.DataFrame(
+                        ipm_id = ["m1", "m2"],
+                        species_accepted = ["Sp_one", "Sp_two"]
+                    )
+                    tt_df = DataFrames.DataFrame(
+                        ipm_id = ["m1", "m2"],
+                        target_name = ["lambda", "lambda"],
+                        target_value = [1.05, 0.95],
+                        precision = [2, 2]
+                    )
+                    pdb_syn = PadrinoDB(Dict{String, Any}(
+                        "Metadata" => md_df,
+                        "TestTargets" => tt_df
+                    ))
+                    targets = pdb_test_targets(pdb_syn)
+                    @test DataFrames.nrow(targets) == 2
+                    @test :target_value in DataFrames.propertynames(targets)
+                    @test targets.target_value == [1.05, 0.95]
+
+                    t1 = pdb_test_targets(pdb_syn; ipm_id = "m1")
+                    @test DataFrames.nrow(t1) == 1
+                    @test t1.target_value[1] ≈ 1.05
+                end
             end
         end
 

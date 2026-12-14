@@ -1,26 +1,32 @@
 # Density-Dependent IPMs
+Simon Frost
 
 ## Overview
 
-In density-dependent (DD) IPMs, vital rates depend on the current population size $N_t = \int n(z, t) \, dz$. The kernel $K(z', z; N_t)$ is rebuilt at each time step, so the population dynamics are nonlinear.
+In density-dependent (DD) IPMs, vital rates depend on the current
+population size $N_t = \int n(z, t) \, dz$. The kernel $K(z', z; N_t)$
+is rebuilt at each time step, so the population dynamics are nonlinear.
 
-This vignette models **Soay sheep** with density-dependent survival, recruitment probability, and recruit size, following Ellner, Childs & Rees (Chapter 5). The key goal is to find the **equilibrium population size** $\bar{N}$ where $\lambda(N) = 1$.
+This vignette models **Soay sheep** with density-dependent survival,
+recruitment probability, and recruit size, following Ellner, Childs &
+Rees (Chapter 5). The key goal is to find the **equilibrium population
+size** $\bar{N}$ where $\lambda(N) = 1$.
 
 ## Setup
 
-```@example ipm
+``` julia
 using IntegralProjectionModels
 using Distributions
 using LinearAlgebra
 using Plots
-
 ```
 
 ## Parameters
 
-Density-dependent parameters have an additional `Nt` term that reduces the vital rate as population size increases.
+Density-dependent parameters have an additional `Nt` term that reduces
+the vital rate as population size increases.
 
-```@example ipm
+``` julia
 # Survival (density dependent: surv.Nt < 0)
 surv_int = 1.06
 surv_z = 2.09
@@ -46,9 +52,11 @@ rcsz_Nt = -0.000642
 rcsz_sd = 0.159
 ```
 
+    0.159
+
 ## Domain
 
-```@example ipm
+``` julia
 L = 0.5
 U = 3.8
 m = 165
@@ -58,9 +66,11 @@ z = meshpoints(domain)
 h = step_size(domain)
 ```
 
+    0.02
+
 ## Density-Dependent Vital Rates
 
-```@example ipm
+``` julia
 # Survival depends on total population N
 s_z(z, Nt) = 1.0 / (1.0 + exp(-(surv_int + surv_z * z + surv_Nt * Nt)))
 
@@ -77,9 +87,11 @@ pr_z(Nt) = 1.0 / (1.0 + exp(-(recr_int + recr_Nt * Nt)))
 c_z1z(z_prime, z, Nt) = pdf(Normal(rcsz_int + rcsz_z * z + rcsz_Nt * Nt, rcsz_sd), z_prime)
 ```
 
+    c_z1z (generic function with 1 method)
+
 ### Visualize DD Effects
 
-```@example ipm
+``` julia
 N_vals = [50, 200, 323, 450]
 z_plot = range(1.5, 3.5, length=100)
 
@@ -96,11 +108,15 @@ plot!(p2, N_range, [pr_z(N) for N in N_range], label=false, linewidth=2)
 plot(p1, p2, layout=(1, 2), size=(900, 400))
 ```
 
+![](05_density_dependent_files/figure-commonmark/cell-6-output-1.svg)
+
 ## Building the DD Kernel
 
-For a DD model, the kernel is a function of the current population state. We pass this function to `IPMProblem` with the `DensityDependent()` tag.
+For a DD model, the kernel is a function of the current population
+state. We pass this function to `IPMProblem` with the
+`DensityDependent()` tag.
 
-```@example ipm
+``` julia
 function dd_kernel(n_t, t, p)
     Nt = sum(n_t) * h  # total population (integrate over domain)
 
@@ -120,11 +136,15 @@ function dd_kernel(n_t, t, p)
 end
 ```
 
+    dd_kernel (generic function with 1 method)
+
 ## Lambda as a Function of Population Size
 
-At the equilibrium population size $\bar{N}$, the asymptotic growth rate $\lambda(\bar{N}) = 1$. We can compute $\lambda(N)$ for a range of $N$ values.
+At the equilibrium population size $\bar{N}$, the asymptotic growth rate
+$\lambda(\bar{N}) = 1$. We can compute $\lambda(N)$ for a range of $N$
+values.
 
-```@example ipm
+``` julia
 function lambda_at_N(N)
     # Build kernel at density N
     # Create a population vector scaled to total N
@@ -147,11 +167,14 @@ plot(N_test, λ_test,
 hline!([1.0], label="λ = 1", linestyle=:dash, color=:red)
 ```
 
+![](05_density_dependent_files/figure-commonmark/cell-8-output-1.svg)
+
 ## Finding the Equilibrium
 
-The equilibrium $\bar{N}$ is the population size where $\lambda(N) = 1$. We find it using bisection.
+The equilibrium $\bar{N}$ is the population size where $\lambda(N) = 1$.
+We find it using bisection.
 
-```@example ipm
+``` julia
 function find_equilibrium(f, lo, hi; tol=1e-6, maxiter=100)
     for i in 1:maxiter
         mid = (lo + hi) / 2
@@ -171,18 +194,20 @@ N_eq = find_equilibrium(lambda_at_N, 200.0, 400.0)
 λ_eq = lambda_at_N(N_eq)
 ```
 
-```@example ipm
-println("Equilibrium population: N̄ = ", round(N_eq, digits=1), " females")
-println("λ at equilibrium: ", round(λ_eq, digits=6))
-```
+    0.9999992753095692
 
-The equilibrium is approximately **323 females**, matching the R result from `uniroot`.
+    Equilibrium population: N̄ = 322.7 females
+    λ at equilibrium: 0.999999
+
+The equilibrium is approximately **323 females**, matching the R result
+from `uniroot`.
 
 ## Population Trajectories
 
-We can iterate the DD-IPM from different starting population sizes to see convergence to the equilibrium.
+We can iterate the DD-IPM from different starting population sizes to
+see convergence to the equilibrium.
 
-```@example ipm
+``` julia
 function iterate_dd(N0, n_steps)
     # Start with stable distribution at density N0
     n_dummy = fill(N0 / (m * h), m)
@@ -218,13 +243,17 @@ hline!(plt, [N_eq], label="Equilibrium ≈ $(round(Int, N_eq))", linestyle=:dash
 plt
 ```
 
-All trajectories converge to the same equilibrium, regardless of starting population size.
+![](05_density_dependent_files/figure-commonmark/cell-11-output-1.svg)
+
+All trajectories converge to the same equilibrium, regardless of
+starting population size.
 
 ## Using IPMProblem with DensityDependent()
 
-We can also use the `IPMProblem` interface with the `DensityDependent()` tag.
+We can also use the `IPMProblem` interface with the `DensityDependent()`
+tag.
 
-```@example ipm
+``` julia
 n0_dd = fill(50.0 / (m * h), m)  # Start at N = 50
 prob_dd = IPMProblem(DensityDependent(), dd_kernel, domain, n0_dd, (0, 30))
 sol_dd = solve(prob_dd)
@@ -239,7 +268,9 @@ plot(0:30, total_pop,
 hline!([N_eq], label="Equilibrium", linestyle=:dash, color=:red)
 ```
 
-```@example ipm
+![](05_density_dependent_files/figure-commonmark/cell-12-output-1.svg)
+
+``` julia
 # Per-step growth rates
 plot(sol_dd.lambdas,
     xlabel="Time step", ylabel="λ(t)",
@@ -248,33 +279,39 @@ plot(sol_dd.lambdas,
 hline!([1.0], label="λ = 1", linestyle=:dash, color=:red)
 ```
 
+![](05_density_dependent_files/figure-commonmark/cell-13-output-1.svg)
+
 ## Equilibrium Size Distribution
 
-```@example ipm
+``` julia
 # Iterate to convergence from equilibrium N
-let n_eq = fill(N_eq / (m * h), m)
-    for _ in 1:50
-        kern = dd_kernel(n_eq, 1, nothing)
-        K_eq = materialize(kern)
-        n_eq = K_eq * n_eq
-    end
-
-    # Normalize
-    n_eq_norm = n_eq ./ sum(n_eq)
-
-    plot(z, n_eq_norm,
-        xlabel="Log body mass", ylabel="Proportion",
-        title="Equilibrium size distribution (N̄ ≈ $(round(Int, N_eq)))",
-        label=false, linewidth=2, fill=(0, 0.3, :blue))
+n_eq = fill(N_eq / (m * h), m)
+for _ in 1:50
+    kern = dd_kernel(n_eq, 1, nothing)
+    K_eq = materialize(kern)
+    n_eq = K_eq * n_eq
 end
+
+# Normalize
+n_eq_norm = n_eq ./ sum(n_eq)
+
+plot(z, n_eq_norm,
+    xlabel="Log body mass", ylabel="Proportion",
+    title="Equilibrium size distribution (N̄ ≈ $(round(Int, N_eq)))",
+    label=false, linewidth=2, fill=(0, 0.3, :blue))
 ```
+
+![](05_density_dependent_files/figure-commonmark/cell-14-output-1.svg)
 
 ## Summary
 
 In this vignette we:
 
-1. Built a density-dependent IPM where survival, recruitment, and recruit size decrease with population size
-2. Computed $\lambda(N)$ across a range of population sizes
-3. Found the equilibrium population $\bar{N} \approx 323$ females where $\lambda = 1$
-4. Demonstrated convergence from multiple starting conditions
-5. Used both manual iteration and the `IPMProblem(DensityDependent(), ...)` interface
+1.  Built a density-dependent IPM where survival, recruitment, and
+    recruit size decrease with population size
+2.  Computed $\lambda(N)$ across a range of population sizes
+3.  Found the equilibrium population $\bar{N} \approx 323$ females where
+    $\lambda = 1$
+4.  Demonstrated convergence from multiple starting conditions
+5.  Used both manual iteration and the
+    `IPMProblem(DensityDependent(), ...)` interface

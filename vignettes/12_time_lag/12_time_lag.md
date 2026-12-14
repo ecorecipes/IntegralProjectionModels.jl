@@ -6,13 +6,15 @@ Simon Frost
 Standard IPMs assume that all transitions depend on an individual’s
 current size: $n(z', t+1) = \int K(z', z) \, n(z, t) \, dz$. In some
 biological systems, however, demographic rates depend on the state at
-earlier time steps. For example, in monocarpic perennials like *Carlina
-vulgaris*, fecundity depends on the rosette size achieved one or more
-years before flowering (Kuss et al. 2008).
+earlier time steps. For example, in monocarpic perennials like
+*Campanula thyrsoides*, fecundity depends on the rosette size achieved
+one or more years before flowering (Kuss et al. 2008).
 
 A **time-lagged IPM** generalizes the projection kernel to:
 
-$$n(z', t+1) = \int P(z', z) \, n(z, t) \, dz + \int F(z', z) \, n(z, t - L) \, dz$$
+$$
+n(z', t+1) = \int P(z', z) \, n(z, t) \, dz + \int F(z', z) \, n(z, t - L) \, dz
+$$
 
 where $P$ is the survival-growth kernel (acting on the current state)
 and $F$ is the fecundity kernel (acting on the state $L$ time steps in
@@ -101,7 +103,9 @@ println(lk)
 The `materialize` function discretizes both kernels and constructs the
 $(L+1)m \times (L+1)m$ augmented block matrix:
 
-$$\mathbf{K}_{\text{aug}} = \begin{bmatrix} \mathbf{P} & \mathbf{F} \\ \mathbf{I} & \mathbf{0} \end{bmatrix}$$
+$$
+\mathbf{K}_{\text{aug}} = \begin{bmatrix} \mathbf{P} & \mathbf{F} \\ \mathbf{I} & \mathbf{0} \end{bmatrix}
+$$
 
 ``` julia
 K_aug = materialize(lk)
